@@ -242,6 +242,10 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 - Logos: 5 (escudo) con todo más arriba (EST. 2001 quedaba cortado por la curva), 18 y 42 centrados, 43 con banderas a cuadros onduladas. Se regeneraron las fotos de las prendas con el 5 y el 18 y el logo de los correos (`logo-escudo.png`). La foto del jockey Escudo no se rehízo (cambio mínimo).
 - Detalle del pedido 18-11 (para repetir curvas): 7 modelos negros con frente y espalda × (2 L, 2 XL, 2 XXL) = 42; 3 básicas × negro y blanco × (1 M, 2 L, 3 XL, 3 XXL) = 54; total 96 (6 M, 26 L, 32 XL, 32 XXL).
 
+**2026-11-30 — Letra chica mínima para la imprenta**
+- El proveedor pidió agrandar las letras chicas de las insignias de pecho a 7–8 cm. Regla: **tamaño de letra impresa ≥ ~5,8 mm** (= "EST. 2001" del escudo impreso a 10 cm en el primer pedido) y nunca mayor que las letras de arriba. Para un logo: `mm = font-size × (ancho cm × 10) / ((r − l) × 300)` con `l`/`r` de `datos.js`.
+- Ajustados (y en todos lados): 5 Escudo, 10 4WD Race Dept., 12 Off Road Team, 16 White Hilux Script, 34 Horizonte, 40 Placa Race Supply (marco más alto), 50 TWH Motor Club. Fotos de 12 prendas, logo de correos y pedido `pedido-proveedor/2026-11-30` (rediseño de la misma compra: sin `compra.json`).
+
 **Pendientes / ideas**
 - Backups automáticos de Firestore (diario 7 días + semanal 14 semanas): quedó pendiente de aprobación del dueño.
 - Revisar que los presupuestos de Firebase no desactiven la facturación (spend cap) y la moneda (CLP vs USD).

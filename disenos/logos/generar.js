@@ -157,9 +157,9 @@ const LOGOS = {
     for (let r = 0; r < 3; r++) for (let k = 0; k < 16; k++) if ((r + k) % 2 === 0) ch += `<rect x="${70 + k * 10}" y="${84 + r * 10}" width="10" height="10" fill="${INK}"/>`;
     return `<path d="M150 36 L250 62 L250 168 Q250 236 150 268 Q50 236 50 168 L50 62 Z" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
       `<path d="M150 50 L238 73 L238 166 Q238 225 150 254 Q62 225 62 166 L62 73 Z" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` + ch +
-      ital(144, 170, t(0, 0, 'TWH', 58, RED, BLACK, mid)) +
-      t(151, 196, '4X4 TEAM', 18, INK, BLACK, mid + ' letter-spacing="2"') +
-      t(153, 218, 'EST. 2001', 12, INK, COND, mid + ' ' + cond('letter-spacing="6"'));
+      ital(144, 166, t(0, 0, 'TWH', 58, RED, BLACK, mid)) +
+      t(151, 192, '4X4 TEAM', 18, INK, BLACK, mid + ' letter-spacing="2"') +
+      t(151.5, 217, 'EST. 2001', 17.5, INK, COND, mid + ' ' + cond('letter-spacing="3"'));
   },
 
   // 7. Palanca de transferencia 2H-4H-N-4L
@@ -213,7 +213,7 @@ const LOGOS = {
     const s = (y, c, cut) => `<path d="M30 ${y} H${270 - cut} L${262 - cut} ${y + 6} H30 Z" fill="${c}"/>`;
     return ital(150, 150, t(0, 0, 'TWH', 100, INK, BLACK, mid)) + s(166, ORANGE, 0) + s(176, RED, 10) + s(186, DRED, 20) +
       ital(150, 228, t(0, 0, '4WD RACE DEPT.', 22, RED, BLACK, mid)) +
-      t(150, 252, 'CHILE · SINCE 2001', 13, INK, COND, mid + ' ' + cond('letter-spacing="6"'));
+      t(151.5, 256, 'CHILE · SINCE 2001', 21.5, INK, COND, mid + ' ' + cond('letter-spacing="3"'));
   },
 
   // 14. Off Road en letra manuscrita retro
@@ -238,7 +238,7 @@ const LOGOS = {
       `<path d="M56 132 H244" stroke="${INK}" stroke-width="3"/>` +
       `<g transform="rotate(-6 150 180)"><text x="150" y="190" text-anchor="middle" font-family="'Segoe Script', cursive" font-weight="700" font-size="54" fill="${INK}" stroke="${BG}" stroke-width="11" paint-order="stroke" stroke-linejoin="round">Off Road</text></g>` +
       t(150, 238, 'TEAM', 32, RED, BLACK, mid + ' letter-spacing="12"') +
-      t(150, 268, 'TWH · EST. 2001 · CHILE', 13, INK, COND, mid + ' ' + cond('letter-spacing="6"'));
+      t(150.5, 270, 'TWH · EST. 2001 · CHILE', 23, INK, COND, mid + ' ' + cond('letter-spacing="1"'));
   },
 
   // 16. TWH Supply Co. (etiqueta tipográfica)
@@ -278,10 +278,10 @@ const LOGOS = {
   'script-checker': () => {
     let ch = '';
     for (let r = 0; r < 2; r++) for (let k = 0; k < 20; k++) if ((r + k) % 2 === 0) ch += `<rect x="${40 + k * 11}" y="${172 + r * 11}" width="11" height="11" fill="${INK}"/>`;
-    return t(150, 86, 'T H E', 16, RED, COND, mid + ' ' + cond('letter-spacing="6"')) +
+    return t(153, 88, 'T H E', 21, RED, COND, mid + ' ' + cond('letter-spacing="6"')) +
       `<g transform="rotate(-6 150 140)">` +
       `<text x="150" y="150" text-anchor="middle" font-family="'Segoe Script', cursive" font-weight="700" font-size="40" fill="${INK}" stroke="${BG}" stroke-width="10" paint-order="stroke" stroke-linejoin="round">White Hilux</text></g>` +
-      ch + t(150, 228, 'OFF ROAD · CHILE · 2001', 13, INK, COND, mid + ' ' + cond('letter-spacing="6"'));
+      ch + t(150.75, 226, 'OFF ROAD · CHILE · 2001', 21, INK, COND, mid + ' ' + cond('letter-spacing="1.5"'));
   },
 
   // 22. Sello Off Road Supply: placa de esquinas cortadas (id round-stamp se mantiene)
@@ -468,7 +468,7 @@ const LOGOS = {
     `<path d="M112 150 A38 38 0 0 1 188 150 Z" fill="${CLAY}"/>` +
     `<rect x="60" y="150" width="180" height="6" rx="3" fill="${SKY}"/><rect x="84" y="168" width="132" height="6" rx="3" fill="${SKY}"/><rect x="110" y="186" width="80" height="6" rx="3" fill="${SKY}"/>` +
     t(60, 238, 'TWH', 22, INK, BLACK, 'letter-spacing="4"') +
-    t(240, 238, 'EST. 2001', 12, SKY, COND, 'text-anchor="end" ' + cond('letter-spacing="4"')) +
+    t(243, 238, 'EST. 2001', 14, SKY, COND, 'text-anchor="end" ' + cond('letter-spacing="3"')) +
     `<rect x="60" y="248" width="180" height="1.5" fill="${INK}" fill-opacity=".5"/>`,
 
   // 52. TWH en contorno dentro de un rectángulo redondeado (tipo ícono de app)
@@ -512,12 +512,12 @@ const LOGOS = {
 
   // 58. Placa de esquinas cortadas (22) con banda a cuadros
   'stamp-checker': () =>
-    `<path d="M48 82 H252 L270 100 V200 L252 218 H48 L30 200 V100 Z" fill="none" stroke="${INK}" stroke-width="5"/>` +
-    `<path d="M54 92 H246 L260 106 V194 L246 208 H54 L40 194 V106 Z" fill="none" stroke="${INK}" stroke-width="1.5"/>` +
-    cuadros(62, 100, 16, 2, 11) +
+    `<path d="M48 74 H252 L270 92 V208 L252 226 H48 L30 208 V92 Z" fill="none" stroke="${INK}" stroke-width="5"/>` +
+    `<path d="M54 84 H246 L260 98 V202 L246 216 H54 L40 202 V98 Z" fill="none" stroke="${INK}" stroke-width="1.5"/>` +
+    cuadros(62, 96, 16, 2, 11) +
     ital(150, 172, t(0, 0, 'TWH', 52, INK, BLACK, mid + ' letter-spacing="2"')) +
-    `<rect x="100" y="180" width="100" height="5" fill="${RED}"/>` +
-    t(150, 200, 'RACE SUPPLY · 4X4', 12, INK, COND, mid + ' ' + cond('letter-spacing="5"')) +
+    `<rect x="100" y="177" width="100" height="5" fill="${RED}"/>` +
+    t(151, 202, 'RACE SUPPLY · 4X4', 21, INK, COND, mid + ' ' + cond('letter-spacing="2"')) +
     t(58, 160, '★', 12, INK, 'Arial', mid) + t(242, 160, '★', 12, INK, 'Arial', mid),
 
   // 59. Sello redondo Speed Shop con bandera inclinada (23)
@@ -635,8 +635,8 @@ const LOGOS = {
     return ala(-1) + ala(1) +
       `<circle cx="150" cy="144" r="56" fill="${BG}" stroke="${GOLD}" stroke-width="4"/>` +
       pt('BlackOpsOne-Regular', 'TWH', 40, 150, 158, INK, { fit: 84 }) +
-      t(150, 232, 'TWH MOTOR CLUB', 16, INK, BLACK, mid + ' letter-spacing="3"') +
-      t(150, 252, '4X4 · OFF ROAD · 2001', 10, GOLD, COND, mid + ' ' + cond('letter-spacing="5"'));
+      t(151, 234, 'TWH MOTOR CLUB', 22.5, INK, BLACK, mid + ' letter-spacing="2"') +
+      t(151, 260, '4X4 · OFF ROAD · 2001', 22, GOLD, COND, mid + ' ' + cond('letter-spacing="2"'));
   },
 
   // 72. Placa vertical de esquinas cortadas (arena, oliva y óxido)
