@@ -2434,8 +2434,6 @@ function renderContacts() {
   const abiertos = list.filter((c) => c.state === 'abandonado');
   const recIds = new Set(carts.filter((k) => k.recuperado && k.paidOrderId).map((k) => k.paidOrderId));
   const recVentas = orders.filter((o) => PAID.includes(o.status) && recIds.has(o.id));
-  $('count-carts').hidden = !abiertos.length;
-  $('count-carts').textContent = abiertos.length;
   $('ct-kpis').innerHTML = [
     [list.length, 'Contactos con correo'],
     [list.filter((c) => c.buys).length, 'Compraron'],
