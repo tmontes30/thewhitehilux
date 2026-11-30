@@ -46,6 +46,8 @@ window.TWH_CFG.logos.forEach((l) => (LOGOS[l.id] = l));
 
 const hoy = C.todayCL();
 const OUT = path.join(ROOT, 'pedido-proveedor', hoy);
+// si ya se generó hoy, se parte de cero (si no, quedan logos de diseños que ya no van)
+for (const sub of ['logos', 'etiquetas']) fs.rmSync(path.join(OUT, sub), { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'logos'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'etiquetas'), { recursive: true });
 

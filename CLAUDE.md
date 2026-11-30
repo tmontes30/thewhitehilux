@@ -246,6 +246,8 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 - El proveedor pidió agrandar las letras chicas de las insignias de pecho a 7–8 cm. Regla: **tamaño de letra impresa ≥ ~5,8 mm** (= "EST. 2001" del escudo impreso a 10 cm en el primer pedido) y nunca mayor que las letras de arriba. Para un logo: `mm = font-size × (ancho cm × 10) / ((r − l) × 300)` con `l`/`r` de `datos.js`.
 - Ajustados (y en todos lados): 5 Escudo, 10 4WD Race Dept., 12 Off Road Team, 16 White Hilux Script, 34 Horizonte, 40 Placa Race Supply (marco más alto), 50 TWH Motor Club. Fotos de 12 prendas, logo de correos y pedido `pedido-proveedor/2026-11-30` (rediseño de la misma compra: sin `compra.json`).
 
+- Rediseño final del pedido (mismos 10 productos e ids → mismo stock y SKU): Recovery Crew → **Altitude Topo** (espalda `mini-topo` 22 cm) y 4WD Race Dept. → **TWH Motor Club** (`stripe-wings` pecho 8 cm y espalda 26 cm). Funciones de pago redeployadas. `generar-pedido.js` ahora limpia `logos/` y `etiquetas/` si se genera dos veces el mismo día.
+
 **Pendientes / ideas**
 - Backups automáticos de Firestore (diario 7 días + semanal 14 semanas): quedó pendiente de aprobación del dueño.
 - Revisar que los presupuestos de Firebase no desactiven la facturación (spend cap) y la moneda (CLP vs USD).
