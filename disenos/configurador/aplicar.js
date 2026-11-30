@@ -185,6 +185,15 @@ if (AGREGAR) {
   for (const d of ajustes) {
     const p = prods.get(d.origen);
     if (!p || !p.cfg) { console.log('ajuste ignorado (no está en la tienda):', d.origen); continue; }
+    if (p.type === 'jockey') { // jockey: solo se rehace su foto (y su cfg.jockey si viene en el ajuste)
+      const cfgJ = { ...p.cfg, jockey: { ...p.cfg.jockey, ...(d.jockey || {}) } };
+      renderView({ ...cfgJ, tipo: 'jockey' }, 'jockey-negro', `${p.id}-negro-jockey.png`);
+      if (JSON.stringify(cfgJ) !== JSON.stringify(p.cfg)) {
+        const j0 = cat.indexOf(`id: ${q(p.id)},`), j1 = cat.indexOf('\n      },\n', j0);
+        cat = cat.slice(0, j0) + cat.slice(j0, j1).replace(/cfg: \{.*\}/, 'cfg: ' + JSON.stringify(cfgJ)) + cat.slice(j1);
+      }
+      ajustados++; console.log('ajustado (foto)', p.id); continue;
+    }
     const limpio = (x) => (x && x.logo && LMETA[x.logo] ? JSON.parse(JSON.stringify(x)) : null);
     const frente = limpio(d.frente), espalda = limpio(d.espalda);
     if (!frente && !espalda) { console.log('ajuste ignorado (sin logos):', p.id); continue; }

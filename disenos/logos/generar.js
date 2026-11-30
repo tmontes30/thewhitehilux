@@ -228,16 +228,18 @@ const LOGOS = {
 
   // 15. Off Road Team: letra manuscrita sobre medio sol (id coordenadas se mantiene)
   'coordenadas': () => {
+    // medio sol sobre el horizonte y rayos que nacen de su borde (antes salían todos de un punto y quedaban cortados en arco)
     let rays = '';
-    for (let k = 0; k < 12; k++) {
-      const a0 = Math.PI + k * Math.PI / 12, a1 = a0 + Math.PI / 24;
-      rays += `<path d="M150 132 L${r2(150 + 100 * Math.cos(a0))} ${r2(132 + 100 * Math.sin(a0))} L${r2(150 + 100 * Math.cos(a1))} ${r2(132 + 100 * Math.sin(a1))} Z" fill="${k % 2 ? ORANGE : MUST}"/>`;
+    const N = 9, R1 = 46, R2 = 84, half = 0.075; // media apertura de cada rayo (rad), algo más ancha afuera
+    for (let k = 0; k < N; k++) {
+      const a = Math.PI + 0.2 + k * (Math.PI - 0.4) / (N - 1);
+      const p = (r, d) => `${r2(150 + r * Math.cos(a + d))} ${r2(132 + r * Math.sin(a + d))}`;
+      rays += `<path d="M${p(R1, -half * 0.7)} L${p(R2, -half)} L${p(R2, half)} L${p(R1, half * 0.7)} Z" fill="${k % 2 ? ORANGE : MUST}"/>`;
     }
-    return `<defs><clipPath id="ort"><path d="M72 132 A78 78 0 0 1 228 132 Z"/></clipPath></defs>` +
-      `<g clip-path="url(#ort)">${rays}</g>` +
+    return `<path d="M112 132 A38 38 0 0 1 188 132 Z" fill="${ORANGE}"/>` + rays +
       `<path d="M56 132 H244" stroke="${INK}" stroke-width="3"/>` +
       `<g transform="rotate(-6 150 180)"><text x="150" y="190" text-anchor="middle" font-family="'Segoe Script', cursive" font-weight="700" font-size="54" fill="${INK}" stroke="${BG}" stroke-width="11" paint-order="stroke" stroke-linejoin="round">Off Road</text></g>` +
-      t(150, 238, 'TEAM', 32, RED, BLACK, mid + ' letter-spacing="12"') +
+      t(156, 238, 'TEAM', 32, RED, BLACK, mid + ' letter-spacing="12"') +
       t(150.5, 270, 'TWH · EST. 2001 · CHILE', 23, INK, COND, mid + ' ' + cond('letter-spacing="1"'));
   },
 
