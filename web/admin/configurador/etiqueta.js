@@ -16,15 +16,15 @@
   function svg(talla, version, opts) {
     var o = opts || {};
     var ink = (VERSIONES[version] || VERSIONES.clara).tinta;
-    var ancho = talla.length >= 3 ? 300 : talla.length === 2 ? 230 : null; // XL/XXL más angostas
+    var ancho = talla.length >= 3 ? 225 : talla.length === 2 ? 172 : null; // XL/XXL más angostas
     // franjas: borde izquierdo recto y derecho en diagonal, cada una un poco más corta (como en el logo)
     var franja = function (y, x2) { return '<path d="M168 ' + y + ' H' + x2 + ' L' + (x2 - 8) + ' ' + (y + 9) + ' H168 Z" fill="' + ink + '"/>'; };
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="' + (o.width || '60mm') + '" height="' + (o.height || '40mm') + '">' +
       '<g transform="translate(300 118) skewX(-12)"><text x="0" y="0" font-family="' + FONT + '" font-size="122" fill="' + ink + '" text-anchor="middle" textLength="270" lengthAdjust="spacingAndGlyphs">TWH</text></g>' +
       franja(132, 440) + franja(146, 428) + franja(160, 416) +
-      '<g transform="translate(300 206) skewX(-12)"><text x="0" y="0" font-family="' + FONT + '" font-size="27" fill="' + ink + '" text-anchor="middle" letter-spacing="9">RACE SHOP</text></g>' +
-      '<rect x="120" y="228" width="360" height="4" fill="' + ink + '" opacity=".9"/>' +
-      '<text x="300" y="378" font-family="' + FONT + '" font-size="150" fill="' + ink + '" text-anchor="middle"' + (ancho ? ' textLength="' + ancho + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + talla + '</text>' +
+      '<g transform="translate(300 228) skewX(-12)"><text x="0" y="0" font-family="' + FONT + '" font-size="50" fill="' + ink + '" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs">RACE SHOP</text></g>' +
+      '<rect x="110" y="246" width="380" height="5" fill="' + ink + '" opacity=".9"/>' +
+      '<text x="300" y="368" font-family="' + FONT + '" font-size="112" fill="' + ink + '" text-anchor="middle"' + (ancho ? ' textLength="' + ancho + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + talla + '</text>' +
       '</svg>';
   }
 

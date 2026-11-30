@@ -64,7 +64,7 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 
 ### Ropa y etiquetas
 - Poleras: logo chico en el pecho (lado del corazón) y diseño mediano en la parte alta de la espalda; básicas solo con logo en el pecho. Características: Material "Work Gear, tela gruesa de calidad"; Modelo "Mide 1,74 m, pesa 76 kg y usa talla XL" (sin campo "Corte").
-- Etiqueta de cuello ("TWH" + franjas + "RACE SHOP" + talla; 60×40 mm): `disenos/configurador/etiqueta.js` (lo usan el configurador y `node disenos/etiquetas/generar.js`). Dos versiones: clara (prenda negra) y oscura (prenda blanca). En el configurador cada polera/polerón tiene "Etiqueta en el cuello" (sí por defecto).
+- Etiqueta de cuello ("TWH" + franjas + "RACE SHOP" + talla; 60×40 mm): `disenos/configurador/etiqueta.js` (lo usan el configurador y `node disenos/etiquetas/generar.js`). Dos versiones: clara (prenda negra) y oscura (prenda blanca). Desde 2026-11-30 "RACE SHOP" más grande (letra 5 mm, para que salga en DTF) y talla más chica. En el configurador cada polera/polerón tiene "Etiqueta en el cuello" (sí por defecto).
 
 ### Sticker (`sticker-twh`)
 - Un **diseño por cada logo numerado** de la hoja (`disenos/logos/_todos.png`), en ese orden (51). $2.990, vinilo 10 cm.
@@ -167,6 +167,7 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 - `node disenos/pedido/generar-pedido.js [--costo=N]` → `pedido-proveedor/<fecha>/` (privado): `pedido.html/pdf`, `logos/*.pdf` + `.svg` a tamaño real, `etiquetas/*.pdf` + `.svg`, `compra.json` y ZIP para el proveedor (sin costos). Reglas (curva, colores, cm de estampado) arriba del script.
 - Pedido 2026-11-18: 96 poleras; modelos con espalda solo negro (2L 2XL 2XXL); 3 básicas negro + blanco (1M 2L 3XL 3XXL).
 - **Todo sale en contornos** (lo pidió la imprenta): `disenos/pedido/contornos.js` pasa cada `<text>` a figuras (posición de letras del navegador, forma con fontkit desde C:/Windows/Fonts; Bahnschrift con variación wght/wdth) y cada borde a figura rellena (paper + paperjs-offset). Texto con borde por detrás = silueta agrandada **solo hacia afuera** (huecos de letras abiertos y parejos; corrección 2026-11-24 por el "Off Road" de Coordenadas). Textos con borde usan `stroke-linejoin="round"` (las puntas salían como pinchos en Illustrator).
+- **Lienzo DTF** (comprar el DTF al por mayor, rollo de 58 cm, cobran por metro): `node disenos/pedido/lienzo-dtf.js [carpeta] [--sin-etiquetas] [--separacion=1]` → `<pedido>/dtf/`: `hoja-N-58x100cm.pdf/.png` (300 dpi, sin fondo, para la imprenta), `lienzo-completo.pdf` y `guia.html/pdf` (piezas numeradas para cortar y planchar; no se imprime). Acomodo MaxRects con giro; rellena espacios libres con repuestos de pecho. Cantidades arriba del script (`LOGOS`, `ETIQ`). Pedido 30-11: 6 m con etiquetas (5,5 m sin).
 - Un logo suelto: `node disenos/pedido/logo-suelto.js <logo> <cm> [clara|oscura]` → `pedido-proveedor/sueltos/<fecha>/` (PDF + SVG en contornos).
 
 ---
