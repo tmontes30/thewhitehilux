@@ -133,7 +133,7 @@ for (const d of items) {
     views = '[' + [bk, fr].filter(Boolean).join(', ') + ']';
     const partes = [];
     if (d.espalda) partes.push(`${nameOf(d.espalda.logo)} en la espalda`);
-    if (d.frente) partes.push(`${nameOf(d.frente.logo)} ${d.frente.pos === 'centro' ? 'al centro del pecho' : 'chico en el pecho'}`);
+    if (d.frente) partes.push(`${d.espalda && d.espalda.logo === d.frente.logo ? '' : nameOf(d.frente.logo) + ' '}${d.frente.pos === 'centro' ? 'al centro del pecho' : 'chico en el pecho'}`);
     desc = `${d.tipo === 'polera' ? 'Polera' : 'Polerón con capucha'} con ${partes.join(' y ') || 'diseño TWH'}.`;
     const est = d.espalda && d.frente ? 'DTF espalda y pecho' : d.espalda ? 'DTF espalda' : 'DTF pecho';
     // Etiqueta de cuello estampada (logo + talla): la llevan salvo que se desmarque en el configurador
@@ -216,7 +216,7 @@ if (AGREGAR) {
       frente ? `{ shape: '${tee ? 'tee-front' : 'hoodie-front'}', logo: ${q(frente.logo)} }` : null].filter(Boolean).join(', ') + ']';
     const partes = [];
     if (espalda) partes.push(`${nameOf(espalda.logo)} en la espalda`);
-    if (frente) partes.push(`${nameOf(frente.logo)} ${frente.pos === 'centro' ? 'al centro del pecho' : 'chico en el pecho'}`);
+    if (frente) partes.push(`${espalda && espalda.logo === frente.logo ? '' : nameOf(frente.logo) + ' '}${frente.pos === 'centro' ? 'al centro del pecho' : 'chico en el pecho'}`);
     const desc = `${tee ? 'Polera' : 'Polerón con capucha'} con ${partes.join(' y ')}.`;
     const est = espalda && frente ? 'DTF espalda y pecho' : espalda ? 'DTF espalda' : 'DTF pecho';
     let blk = cat.slice(i0, i1);

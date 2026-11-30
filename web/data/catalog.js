@@ -68,13 +68,13 @@
         cfg: {"tipo":"polera","nombre":"Polera Sunset","colores":["negro","blanco"],"frente":{"pos":"pecho","tam":"s","logo":"stamp-checker","cm":7},"espalda":{"logo":"sunset","tam":"s","alto":0}}
       },
       {
-        id: 'polera-twh-recovery', name: 'Polera Recovery Crew', type: 'polera', price: 19990,
+        id: 'polera-twh-recovery', name: 'Polera Altitude Topo', type: 'polera', price: 19990,
         sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['negro', 'blanco'],
-        views: [{ shape: 'tee-back', logo: 'recovery-crew' }, { shape: 'tee-front', logo: 'race-dept' }],
+        views: [{ shape: 'tee-back', logo: 'mini-topo' }, { shape: 'tee-front', logo: 'race-dept' }],
         images: [], imagesByColor: { negro: ['assets/img/productos/polera-twh-recovery-negro-espalda.png', 'assets/img/productos/polera-twh-recovery-negro-frente.png', 'assets/img/productos/polera-twh-recovery-negro-frente-2.png'], blanco: ['assets/img/productos/polera-twh-recovery-blanco-espalda.png', 'assets/img/productos/polera-twh-recovery-blanco-frente.png', 'assets/img/productos/polera-twh-recovery-blanco-frente-2.png'] }, sizeGuide: 'polera', active: true,
-        desc: 'Polera con Recovery Crew en la espalda y 4WD Race Dept. chico en el pecho.',
+        desc: 'Polera con Altitude Topo en la espalda y 4WD Race Dept. chico en el pecho.',
         features: [['Material', 'Work Gear, tela gruesa de calidad'], ['Modelo', 'Mide 1,74 m, pesa 76 kg y usa talla XL'], ['Estampado', 'DTF espalda y pecho']],
-        cfg: {"tipo":"polera","nombre":"Polera Recovery Crew","colores":["negro","blanco"],"frente":{"logo":"race-dept","pos":"pecho","tam":"s","cm":7},"espalda":{"logo":"recovery-crew","tam":"s","alto":0}}
+        cfg: {"tipo":"polera","nombre":"Polera Altitude Topo","colores":["negro","blanco"],"frente":{"logo":"race-dept","pos":"pecho","tam":"s","cm":7},"espalda":{"tam":"s","alto":0,"logo":"mini-topo"}}
       },
       {
         id: 'polera-twh', name: 'Polera Warp', type: 'polera', price: 19990,
@@ -86,13 +86,13 @@
         cfg: {"tipo":"polera","nombre":"Polera Warp","colores":["negro","blanco"],"frente":{"logo":"coordenadas","pos":"pecho","tam":"s","cm":7},"espalda":{"logo":"warp-text","tam":"s","alto":0}}
       },
       {
-        id: 'polera-twh-aired-down', name: 'Polera 4WD Race Dept.', type: 'polera', price: 19990,
+        id: 'polera-twh-aired-down', name: 'Polera TWH Motor Club', type: 'polera', price: 19990,
         sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['negro', 'blanco'],
-        views: [{ shape: 'tee-back', logo: 'race-dept-ops' }, { shape: 'tee-front', logo: 'stripe-wings' }],
+        views: [{ shape: 'tee-back', logo: 'stripe-wings' }, { shape: 'tee-front', logo: 'stripe-wings' }],
         images: [], imagesByColor: { negro: ['assets/img/productos/polera-twh-aired-down-negro-espalda.png', 'assets/img/productos/polera-twh-aired-down-negro-frente.png', 'assets/img/productos/polera-twh-aired-down-negro-frente-2.png'], blanco: ['assets/img/productos/polera-twh-aired-down-blanco-espalda.png', 'assets/img/productos/polera-twh-aired-down-blanco-frente.png', 'assets/img/productos/polera-twh-aired-down-blanco-frente-2.png'] }, sizeGuide: 'polera', active: true,
-        desc: 'Polera con 4WD Race Dept. en la espalda y TWH Motor Club chico en el pecho.',
+        desc: 'Polera con TWH Motor Club en la espalda y chico en el pecho.',
         features: [['Material', 'Work Gear, tela gruesa de calidad'], ['Modelo', 'Mide 1,74 m, pesa 76 kg y usa talla XL'], ['Estampado', 'DTF espalda y pecho']],
-        cfg: {"tipo":"polera","nombre":"Polera 4WD Race Dept.","colores":["negro","blanco"],"frente":{"pos":"pecho","tam":"s","logo":"stripe-wings"},"espalda":{"tam":"m","alto":0,"logo":"race-dept-ops"}}
+        cfg: {"tipo":"polera","nombre":"Polera TWH Motor Club","colores":["negro","blanco"],"frente":{"pos":"pecho","tam":"s","logo":"stripe-wings"},"espalda":{"tam":"m","alto":0,"logo":"stripe-wings"}}
       },
       {
         id: 'polera-basica-twh-logo-pecho', name: 'Polera Básica White Hilux Script', type: 'polera', price: 19990,

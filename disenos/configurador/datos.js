@@ -615,7 +615,7 @@ window.TWH_CFG = {
   {
    "id": "polera-twh-recovery",
    "tipo": "polera",
-   "nombre": "Polera Recovery Crew",
+   "nombre": "Polera Altitude Topo",
    "colores": [
     "negro",
     "blanco"
@@ -627,9 +627,9 @@ window.TWH_CFG = {
     "cm": 7
    },
    "espalda": {
-    "logo": "recovery-crew",
     "tam": "s",
-    "alto": 0
+    "alto": 0,
+    "logo": "mini-topo"
    }
   },
   {
@@ -655,7 +655,7 @@ window.TWH_CFG = {
   {
    "id": "polera-twh-aired-down",
    "tipo": "polera",
-   "nombre": "Polera 4WD Race Dept.",
+   "nombre": "Polera TWH Motor Club",
    "colores": [
     "negro",
     "blanco"
@@ -668,7 +668,7 @@ window.TWH_CFG = {
    "espalda": {
     "tam": "m",
     "alto": 0,
-    "logo": "race-dept-ops"
+    "logo": "stripe-wings"
    }
   },
   {
