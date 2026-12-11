@@ -220,12 +220,13 @@ TWH.loadData().then(function (d) {
     var pickWord = C.dayWord(C.promiseRange(new Date(), 'retiro', d.settings).to);
     // Sin filtro de color: si una prenda tiene stock en otro color (ej. blanco), se muestra en ese color y esas tarjetas se
     // reparten entre las demás, para que el listado no se vea todo negro. Un color sin stock no se usa para la foto.
+    function colorOk(p, c) {
+      if (f.talla) return hasSize(p, f.talla, c);
+      var n = C.totalStock(p, c); return n == null || n > 0;
+    }
     function cardColor(p) {
       if (f.color && p.colors.indexOf(f.color) >= 0) return f.color;
-      var ok = p.colors.filter(function (c) {
-        if (f.talla) return hasSize(p, f.talla, c);
-        var n = C.totalStock(p, c); return n == null || n > 0;
-      });
+      var ok = p.colors.filter(function (c) { return colorOk(p, c); });
       return ok.filter(function (c) { return c !== p.colors[0]; })[0] || ok[0] || p.colors[0];
     }
     list.forEach(function (p) { p._color = cardColor(p); });
@@ -244,13 +245,19 @@ TWH.loadData().then(function (d) {
     }
     document.getElementById('grid').innerHTML = list.map(function (p) {
       var color = p._color;
-      var alt = TWH.pictureCount(p, color) > 1;
-      var dots = p.colors.map(function (c) { return '<span class="cdot" title="' + cfg.colors[c] + '" style="background:' + TWHMock.GARMENTS[c].g + '"></span>'; }).join('');
+      // fotos que van pasando solas: todas las del color de la tarjeta y después las de los otros colores con stock
+      var cols = [color];
+      if (!f.color) p.colors.forEach(function (c) { if (c !== color && colorOk(p, c)) cols.push(c); });
+      var slides = [];
+      cols.forEach(function (c, k) {
+        var n = TWH.pictureCount(p, c) - (k && p.photos ? p.photos.length : 0);
+        for (var i = 0; i < n; i++) slides.push({ c: c, i: i });
+      });
+      var dots = p.colors.map(function (c) { return '<span class="cdot' + (c === color && p.colors.length > 1 ? ' on' : '') + '" data-c="' + c + '" title="' + cfg.colors[c] + '" style="background:' + TWHMock.GARMENTS[c].g + '"></span>'; }).join('');
       var extra = (p._design ? '&d=' + p._design : '') + (color && p.colors.length > 1 ? '&color=' + color : '') + (f.talla ? '&talla=' + encodeURIComponent(f.talla) : '');
       return '<a class="item" href="producto.html?id=' + encodeURIComponent(p.id) + extra + '">' +
-        '<div class="pic">' + tagFor(p) +
-        (alt ? '<div class="alt">' + TWH.picture(p, 1, color) + '</div>' : '') +
-        '<div class="main' + (alt ? ' has-alt' : '') + '">' + TWH.picture(p, 0, color) + '</div></div>' +
+        '<div class="pic"' + (slides.length > 1 ? ' data-n="' + slides.length + '"' : '') + '>' + tagFor(p) +
+        slides.map(function (s, k) { return '<div class="sl' + (k ? '' : ' on') + '" data-c="' + (s.c || '') + '">' + TWH.picture(p, s.i, s.c) + '</div>'; }).join('') + '</div>' +
         '<div class="body"><span class="title">' + TWH.esc(p.name) + '</span>' +
         TWH.priceHtml(p) +
         (p.status !== 'proximamente' && !p.cotizar && !soldOut(p) ? '<span class="pickup-chip">Retiro gratis ' + pickWord + '</span>' : '') +
@@ -258,8 +265,43 @@ TWH.loadData().then(function (d) {
         '<span class="cdots">' + dots + '</span></div></div></a>';
     }).join('');
   }
-  document.getElementById('sort').addEventListener('change', render);
+  document.getElementById('sort').addEventListener('change', function () { render(); verFotos(); });
+
+  // Fotos que se cambian solas (celular y computador): cada tarjeta avanza cada ~3 s, desfasadas entre sí; solo las que se
+  // ven en pantalla y con la pestaña visible. En computador, al pasar el mouse avanza al tiro. El color marcado y el link
+  // siguen a la foto (si muestra la blanca, la ficha abre en blanco).
+  var hover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+  var vistas = typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target._visible = e.isIntersecting; });
+  }, { threshold: 0.4 }) : null;
+  function verFotos() {
+    var pics = document.querySelectorAll('#grid .pic[data-n]');
+    Array.prototype.forEach.call(pics, function (pic, k) {
+      pic._k = k; pic._visible = !vistas;
+      if (vistas) vistas.observe(pic);
+      if (hover) pic.parentNode.addEventListener('mouseenter', function () { avanzar(pic); });
+    });
+  }
+  function avanzar(pic) {
+    var sl = pic.querySelectorAll('.sl'), cur = 0;
+    for (var i = 0; i < sl.length; i++) if (sl[i].classList.contains('on')) cur = i;
+    var nx = (cur + 1) % sl.length;
+    sl[cur].classList.remove('on'); sl[nx].classList.add('on');
+    var c = sl[nx].getAttribute('data-c'), a = pic.parentNode;
+    if (!c) return;
+    Array.prototype.forEach.call(a.querySelectorAll('.cdot[data-c]'), function (d) { if (d.parentNode.children.length > 1) d.classList.toggle('on', d.getAttribute('data-c') === c); });
+    a.setAttribute('href', a.getAttribute('href').replace(/([?&]color=)[^&]*/, '$1' + c));
+  }
+  var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, tick = 0;
+  if (!quieto) setInterval(function () {
+    if (document.hidden) return;
+    tick++;
+    Array.prototype.forEach.call(document.querySelectorAll('#grid .pic[data-n]'), function (pic) {
+      if (pic._visible && (tick + pic._k) % 4 === 0) avanzar(pic);
+    });
+  }, 800);
   render();
+  verFotos();
   // Visitas: qué filtran y buscan (y lo que no encontraron)
   (function () {
     var n = document.querySelectorAll('#grid .item').length;
