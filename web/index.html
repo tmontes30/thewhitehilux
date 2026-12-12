@@ -261,7 +261,13 @@ TWH.loadData().then(function (d) {
     var tiresLast = !f.cat && !f.q;
     var soldOut = function (p) { return p._design ? C.isSoldOut(p, p._design) : C.isSoldOut(p); };
     var rank = function (p) { return tiresLast && p.cotizar ? 3 : p.status === 'proximamente' ? 2 : (soldOut(p) ? 1 : 0); };
-    list.sort(function (a, b) { return rank(a) - rank(b); });
+    // Dentro de cada grupo, primero lo que tiene más unidades (con filtro de talla, las de esa talla). Sin control de stock va después.
+    var units = function (p) {
+      if (p._design) { var nd = C.totalStock(p, p._design); return nd == null ? -1 : nd; }
+      if (f.talla) { if (!p.stock) return -1; return p.colors.concat(p.colors.length ? [] : ['']).reduce(function (t, c) { return t + (C.stockOf(p, c, f.talla) || 0); }, 0); }
+      var n = C.totalStock(p); return n == null ? -1 : n;
+    };
+    list.sort(function (a, b) { return rank(a) - rank(b) || (sort === 'rel' ? units(b) - units(a) : 0); });
     if (sort === 'asc') list.sort(function (a, b) { return rank(a) - rank(b) || a.price - b.price; });
     if (sort === 'desc') list.sort(function (a, b) { return rank(a) - rank(b) || b.price - a.price; });
     document.getElementById('list-count').textContent = list.length + (list.length === 1 ? ' producto' : ' productos');
