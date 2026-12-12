@@ -461,3 +461,8 @@ label.check input { width: auto; }
 /* Stock del sticker por diseño: miniatura del logo en la fila */
 .stock-table th img.dz { width: 28px; height: 28px; vertical-align: middle; background: #1B1C1A; border-radius: 4px; margin-right: 6px; }
 #prod-cats .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+
+/* Venta manual: ¿ya te pagó? */
+.cobro { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 2px 0 10px; }
+.cobro.due { background: #FDECEC; border: 1px solid #F3C4C4; border-radius: 10px; padding: 8px 10px; }
+.cobro .link { font-size: 13px; }

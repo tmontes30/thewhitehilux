@@ -204,12 +204,23 @@ $('msheet').addEventListener('click', (e) => {
 // ---------- Pedidos ----------
 const ORDER_FILTERS = {
   abiertos: ['Por entregar', (o) => C.OPEN_STATUS.includes(o.status)],
+  por_cobrar: ['💰 Por cobrar', (o) => porCobrar(o)],
   despachado: ['Despachados', (o) => o.status === 'despachado'],
   entregado: ['Entregados', (o) => o.status === 'entregado'],
   pendiente_pago: ['Pago pendiente', (o) => o.status === 'pendiente_pago'],
   cancelado: ['Cancelados', (o) => o.status === 'cancelado'],
   todos: ['Todos', () => true],
 };
+
+// Ventas manuales: ¿ya te pagó? (porCobrar: true = entregado/acordado pero todavía no te transfiere). Sin el campo = cobrado.
+const porCobrar = (o) => o.source === 'manual' && !o.muestra && o.porCobrar === true && o.status !== 'cancelado';
+function cobroHtml(o) {
+  if (o.source !== 'manual' || o.muestra || o.status === 'cancelado') return '';
+  const monto = money(o.paidAmount != null ? o.paidAmount : o.total);
+  return porCobrar(o)
+    ? `<div class="cobro due"><span class="pill red">💰 Por cobrar ${monto}</span><span class="hint">Todavía no te paga${o.porCobrarDesde ? ' · desde el ' + fmtDate(o.porCobrarDesde) : ''}</span><button type="button" class="btn primary small" data-act="cobrado">✓ Ya me pagó</button></div>`
+    : `<div class="cobro"><span class="pill green">✓ Pagado${o.cobradoDate ? ' el ' + fmtDate(o.cobradoDate) : ''}</span><button type="button" class="link" data-act="porCobrar">Marcar como "por cobrar"</button></div>`;
+}
 
 function due(o) {
   if (!C.OPEN_STATUS.includes(o.status) || !o.promisedDate) return null;
@@ -285,6 +296,7 @@ function orderCard(o) {
       ${dd ? `<span class="pill ${dd.cls}">${dd.text}</span>` : ''}
       <span class="total" title="Total pagado">${money(paid)}</span>
     </div>
+    ${cobroHtml(o)}
     ${o.stockShortage && o.stockShortage.length ? `<p class="warn">⚠ Se vendió sin stock suficiente: ${esc(o.stockShortage.join(', '))}</p>` : ''}
     ${o.status === 'pendiente_pago' ? `<p class="hint">El cliente fue a Mercado Pago pero el pago no se ha confirmado${o.mpStatus ? ' (estado: ' + esc(o.mpStatus) + ')' : ''}. Si pagó por otro medio, cámbialo a "Pagado".</p>` : ''}
     <div class="order-body">
@@ -369,6 +381,7 @@ function renderOrders() {
     [urgent.length, `Vencen en ≤ ${plural(data.settings.alertDays, 'día', 'días')} o atrasados`],
     [money(sold), 'Vendido este mes'],
     [paidMonth.length, 'Pedidos pagados este mes'],
+    ...(orders.some(porCobrar) ? [[money(orders.filter(porCobrar).reduce((s, o) => s + (Number(o.paidAmount != null ? o.paidAmount : o.total) || 0), 0)), `💰 Por cobrar · ${plural(orders.filter(porCobrar).length, 'venta manual', 'ventas manuales')}`]] : []),
     [otd30.pct == null ? '—' : otd30.pct + '%', `OTD 30 días · ${otd30.onTime} de ${otd30.total} a tiempo`],
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
@@ -497,6 +510,18 @@ $('orders').addEventListener('click', async (e) => {
     try {
       await updateDoc(doc(db, 'pedidos', sc.closest('[data-id]').dataset.id), { shipCostReal: self ? 0 : deleteField() });
       toast(self ? 'Envío propio: costo $0 ✓' : 'Costo de envío borrado');
+    } catch (err) { fail(err); }
+    return;
+  }
+  // venta manual: marcar pagada / por cobrar
+  const cb = e.target.closest('[data-act="cobrado"], [data-act="porCobrar"]');
+  if (cb) {
+    const ok = cb.dataset.act === 'cobrado';
+    try {
+      await updateDoc(doc(db, 'pedidos', cb.closest('[data-id]').dataset.id), ok
+        ? { porCobrar: false, cobradoDate: C.todayCL() }
+        : { porCobrar: true, porCobrarDesde: C.todayCL(), cobradoDate: deleteField() });
+      toast(ok ? 'Pago recibido ✓' : 'Marcado como por cobrar');
     } catch (err) { fail(err); }
     return;
   }
@@ -2061,6 +2086,7 @@ function openManual() {
     </div>
     <div class="grid3">
       <label>Medio de pago<select id="mv-pay">${Object.keys(PAY_METHODS).map((k) => `<option value="${k}">${PAY_METHODS[k]}</option>`).join('')}</select></label>
+      <label>¿Ya te pagó?<select id="mv-cobro"><option value="si">Sí, ya me pagó</option><option value="no">Todavía no · por cobrar</option></select></label>
       <label>Fecha de pago<input type="date" id="mv-date" value="${C.todayCL()}"></label>
       <label>Entrega<select id="mv-ship">
         <option value="mano">Entrega en mano (acordada)</option>
@@ -2204,6 +2230,7 @@ $('manual-form').addEventListener('submit', async (e) => {
     paidAt: serverTimestamp(), paidDate,
     promisedFrom: shipSel === 'mano' ? paidDate : range.from, promisedDate: shipSel === 'mano' ? paidDate : range.to,
     mpFee: 0, noEmails: !$('mv-mails').checked,
+    ...(!manual.muestra && $('mv-cobro').value === 'no' ? { porCobrar: true, porCobrarDesde: C.todayCL() } : { cobradoDate: paidDate }),
     ...(manual.muestra ? { muestra: true } : {}),
     adminNote: $('mv-note').value.trim().slice(0, 300),
     notifs: [{ at: new Date().toISOString(), kind: manual.muestra ? 'muestra (a precio costo)' : `venta manual (${PAY_METHODS[$('mv-pay').value]})`, channel: 'panel', to: auth.currentUser.email, ok: true, note: '' }],
