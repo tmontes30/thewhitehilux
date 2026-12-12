@@ -233,6 +233,7 @@ TWH.loadData().then(function (d) {
     document.title = seo[0];
     var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', seo[1]);
     var cn = document.querySelector('link[rel="canonical"]'); if (cn) cn.setAttribute('href', 'https://thewhitehilux.cavedevz.com/index.html?cat=' + f.cat);
+    document.getElementById('seo-text').classList.add('seo-on');
     document.getElementById('seo-text').innerHTML = '<h2>' + seo[3] + '</h2><p>' + seo[4] + '</p><p>Envío a todo Chile y <b>retiro gratis</b> en Lo Barnechea y Las Condes.</p>';
   } else if (filtered) {
     document.getElementById('seo-text').hidden = true;

@@ -482,3 +482,10 @@ mark.falta { background: #FFE08A; color: #6b4a00; padding: 0 4px; border-radius:
 .seo-text h2 { margin: 0 0 6px; font-size: 17px; color: var(--text); }
 .seo-text p { margin: 6px 0 0; }
 .seo-text b { color: var(--text); font-weight: 600; }
+/* Con filtro, el texto general no se muestra mientras carga (se reemplaza por el de la categoría) */
+html.filtered .seo-text:not(.seo-on) { display: none; }
+/* Ficha: la foto queda siempre dentro de su cuadro (en Safari del iPhone crecía y tapaba las miniaturas) */
+.main-pic { overflow: hidden; }
+.main-pic:has(> img) { aspect-ratio: auto; display: block; }
+.main-pic > img { display: block; width: 100%; height: auto; }
+.main-pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
