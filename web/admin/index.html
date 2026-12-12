@@ -24,7 +24,8 @@
       <button type="button" data-tab="pedidos" aria-pressed="true">Pedidos <span class="count" id="count-alert" hidden></span></button>
       <button type="button" data-tab="ventas" aria-pressed="false">Ventas</button>
       <button type="button" data-tab="utilidades" aria-pressed="false">Utilidades</button>
-      <button type="button" data-tab="cliente" aria-pressed="false">Cliente</button>
+      <button type="button" data-tab="clientes" aria-pressed="false">Clientes</button>
+      <button type="button" data-tab="cliente" aria-pressed="false">Conversión</button>
       <button type="button" data-tab="contactos" aria-pressed="false">Contactos</button>
       <button type="button" data-tab="productos" aria-pressed="false">Productos y stock</button>
       <button type="button" data-tab="compras" aria-pressed="false">Compras</button>
@@ -110,6 +111,18 @@
       <div class="card"><h2 class="card-title">De dónde llegan</h2><div class="table-wrap"><table class="data" id="cl-source"></table></div></div>
       <div class="card"><h2 class="card-title">Desde qué equipo</h2><div class="table-wrap"><table class="data" id="cl-device"></table></div></div>
     </div>
+  </section>
+
+  <!-- CLIENTES: tus clientes reales (de los pedidos pagados y ventas manuales), con sus datos editables -->
+  <section id="tab-clientes" hidden>
+    <div class="stats" id="cli-kpis"></div>
+    <div class="toolbar">
+      <input type="search" id="cli-search" placeholder="Buscar nombre, teléfono, correo, Instagram…" aria-label="Buscar clientes">
+      <button type="button" class="btn primary" id="cli-new">+ Nuevo cliente</button>
+      <button type="button" class="btn ghost" id="cli-export">Exportar CSV</button>
+    </div>
+    <p class="hint" style="margin:-4px 0 10px">Se arman solos con los pedidos (tienda y ventas manuales). Toca <b>Editar</b> para cambiar o agregar teléfono, correo, Instagram, dirección o notas: se actualizan también sus pedidos.</p>
+    <div id="cli-list" class="cli-list"></div>
   </section>
 
   <!-- CONTACTOS: correos de compradores y carritos abandonados (recordatorio a las 12 h) -->
@@ -271,7 +284,8 @@
     <div class="msheet-grip"></div>
     <div class="msheet-grid">
       <button type="button" data-tab="utilidades"><b>💰</b>Utilidades</button>
-      <button type="button" data-tab="cliente"><b>👀</b>Cliente</button>
+      <button type="button" data-tab="clientes"><b>👥</b>Clientes</button>
+      <button type="button" data-tab="cliente"><b>👀</b>Conversión</button>
       <button type="button" data-tab="contactos"><b>📇</b>Contactos</button>
       <button type="button" data-tab="compras"><b>📦</b>Compras</button>
       <button type="button" data-tab="descuentos"><b>🏷️</b>Descuentos</button>

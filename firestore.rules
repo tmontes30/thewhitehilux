@@ -50,6 +50,11 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Clientes (datos editados a mano en el panel): solo el admin
+    match /clientes/{id} {
+      allow read, write: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

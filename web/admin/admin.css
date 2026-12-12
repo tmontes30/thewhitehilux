@@ -405,7 +405,7 @@ label.check input { width: auto; }
   .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
   .filters::-webkit-scrollbar { display: none; }
   .toolbar { gap: 10px; }
-  #export, #export-stock, #pf-export, #buy-export { display: none; } /* CSV: mejor desde el computador */
+  #export, #export-stock, #pf-export, #buy-export, #cli-export, #ct-export { display: none; } /* CSV: mejor desde el computador */
   #manual-new { display: none; } /* en el celular está el "+" de la barra */
   .toast { bottom: calc(86px + env(safe-area-inset-bottom)); border-radius: 12px; }
   .card { border-radius: 14px; padding: 14px; }
@@ -466,3 +466,20 @@ label.check input { width: auto; }
 .cobro { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 2px 0 10px; }
 .cobro.due { background: #FDECEC; border: 1px solid #F3C4C4; border-radius: 10px; padding: 8px 10px; }
 .cobro .link { font-size: 13px; }
+
+/* Clientes */
+.cli-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+.cli-card { padding: 16px; }
+.cli-card.editing { grid-column: 1 / -1; }
+.cli-card h3 { margin: 0; font-size: 17px; }
+.cli-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.cli-head h3 { flex: 1; min-width: 0; }
+.cli-data { display: grid; gap: 4px; margin-top: 8px; font-size: 14px; word-break: break-word; }
+.cli-notas { margin: 8px 0 0; font-size: 14px; background: #F6F5F0; border-radius: 8px; padding: 6px 10px; white-space: pre-wrap; }
+.cli-orders { margin-top: 10px; font-size: 14px; }
+.cli-orders summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.cli-orders ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.cli-form { display: grid; gap: 10px; margin-top: 10px; }
+.cli-form textarea { width: 100%; }
+.link.danger { color: var(--red); }
+@media (max-width: 820px) { .cli-list { grid-template-columns: 1fr; } }

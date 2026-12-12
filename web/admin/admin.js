@@ -24,7 +24,7 @@ if (F.useEmulators) {
 const CATALOG = doc(db, 'tienda', 'catalogo');
 const PAID = ['pagado', 'preparando', 'despachado', 'entregado'];
 const COURIERS = ['Starken', 'Chilexpress', 'Blue Express', 'Correos de Chile', 'Despacho propio', 'Otro'];
-const TABS = ['pedidos', 'ventas', 'utilidades', 'cliente', 'contactos', 'productos', 'compras', 'descuentos', 'configurador', 'ajustes'];
+const TABS = ['pedidos', 'ventas', 'utilidades', 'clientes', 'cliente', 'contactos', 'productos', 'compras', 'descuentos', 'configurador', 'ajustes'];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,6 +38,7 @@ let orders = [];
 let coupons = [];
 let compras = [];
 let carts = [];
+let clientesDb = {}; // clientes/{id}: datos editados a mano (mandan sobre lo que viene en los pedidos)
 let ctFilter = 'todos';
 let orderFilter = 'abiertos';
 let prodFilter = 'todos';
@@ -137,8 +138,14 @@ onAuthStateChanged(auth, async (user) => {
       orders = s.docs.map((d) => ({ ...d.data(), id: d.id }));
       renderOrders();
       renderContacts();
+      renderClientes();
       renderSales();
       renderProfit();
+    }, fail),
+    onSnapshot(collection(db, 'clientes'), (s) => {
+      clientesDb = {};
+      s.docs.forEach((d) => { clientesDb[d.id] = d.data(); });
+      renderClientes();
     }, fail),
     onSnapshot(query(collection(db, 'carritos'), orderBy('updatedMs', 'desc'), limit(3000)), (s) => {
       carts = s.docs.map((d) => ({ ...d.data(), id: d.id }));
@@ -174,7 +181,7 @@ $('tabs').addEventListener('click', (e) => {
 });
 
 // ---------- Celular / app del iPhone: barra inferior, botón "+" (venta manual) y panel "Más" ----------
-const TAB_TITLES = { pedidos: 'Pedidos', ventas: 'Ventas', utilidades: 'Utilidades', cliente: 'Cliente', contactos: 'Contactos', productos: 'Productos y stock', compras: 'Compras', descuentos: 'Descuentos', configurador: 'Configurador', ajustes: 'Ajustes' };
+const TAB_TITLES = { pedidos: 'Pedidos', ventas: 'Ventas', utilidades: 'Utilidades', clientes: 'Clientes', cliente: 'Conversión', contactos: 'Contactos', productos: 'Productos y stock', compras: 'Compras', descuentos: 'Descuentos', configurador: 'Configurador', ajustes: 'Ajustes' };
 function syncMobileNav(name) {
   const inNav = ['pedidos', 'ventas', 'productos'].includes(name);
   document.querySelectorAll('#mnav button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
@@ -2525,3 +2532,150 @@ $('ct-export').addEventListener('click', () => {
   ])));
   downloadCsv(`contactos-twh-${C.todayCL()}.csv`, ['Correo', 'Nombre', 'Teléfono', 'Estado', 'Fecha', 'Pedido', 'SKU', 'Productos', 'Monto', 'Recordatorio', 'Recuperado'], rows);
 });
+
+// ---------- Clientes: tus clientes reales, con sus datos editables ----------
+// Se arman con los pedidos pagados (tienda y ventas manuales; no las muestras). Un pedido pertenece a un cliente por
+// o.clienteId (se fija al editar) o, si no tiene, por su nombre (sin tildes ni mayúsculas) o su correo.
+// clientes/{id}: { name, phone, email, instagram, comuna, direccion, notas, updatedMs } — al guardar también se
+// actualizan nombre, teléfono y correo en sus pedidos (así Pedidos, Contactos y los correos usan lo nuevo).
+const CLI_FIELDS = [['name', 'Nombre'], ['phone', 'Teléfono'], ['email', 'Correo'], ['instagram', 'Instagram'], ['comuna', 'Comuna'], ['direccion', 'Dirección'], ['notas', 'Notas']];
+let cliEdit = null; // id del cliente que se está editando ('__nuevo' = uno nuevo)
+const normName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function cliKeyOf(o) {
+  if (o.clienteId) return o.clienteId;
+  const c = o.customer || {};
+  const n = normName(c.name);
+  if (n) return 'n-' + n;
+  const e = String(c.email || '').trim().toLowerCase();
+  return e ? 'e-' + normName(e) : '';
+}
+function clienteList() {
+  const map = new Map();
+  const get = (k) => { if (!map.has(k)) map.set(k, { id: k, name: '', phone: '', email: '', instagram: '', comuna: '', direccion: '', notas: '', orders: [], spent: 0, debe: 0, last: '' }); return map.get(k); };
+  orders.filter((o) => (PAID.includes(o.status)) && !o.muestra).forEach((o) => {
+    const k = cliKeyOf(o);
+    if (!k) return;
+    const c = get(k), cu = o.customer || {}, sh = o.shipping || {};
+    c.orders.push(o);
+    const amt = Number(o.paidAmount != null ? o.paidAmount : o.total) || 0;
+    c.spent += amt;
+    if (porCobrar(o)) c.debe += amt;
+    const day = o.paidDate || o.createdDate || '';
+    // datos del pedido más reciente que los tenga
+    if (day >= c.last) {
+      c.last = day;
+      if (cu.name) c.name = cu.name;
+      if (cu.phone) c.phone = cu.phone;
+      if (cu.email) c.email = cu.email;
+      if (sh.comuna) c.comuna = sh.comuna;
+      if (sh.address) c.direccion = sh.address;
+    } else {
+      ['name', 'phone', 'email'].forEach((f) => { if (!c[f] && cu[f]) c[f] = cu[f]; });
+      if (!c.comuna && sh.comuna) c.comuna = sh.comuna;
+      if (!c.direccion && sh.address) c.direccion = sh.address;
+    }
+  });
+  // lo editado a mano manda; y aparecen los clientes agregados sin pedidos
+  Object.keys(clientesDb).forEach((k) => {
+    const c = get(k), d = clientesDb[k] || {};
+    CLI_FIELDS.forEach(([f]) => { if (d[f] != null && d[f] !== '') c[f] = d[f]; });
+    c.saved = true;
+  });
+  return [...map.values()].sort((a, b) => (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name));
+}
+function cliFormHtml(c) {
+  return `<form class="cli-form" data-cli-form="${esc(c.id)}">
+    <div class="grid3">${CLI_FIELDS.filter(([f]) => f !== 'notas').map(([f, label]) =>
+      `<label>${label}<input name="${f}" value="${esc(c[f] || '')}" ${f === 'name' ? 'required ' : ''}maxlength="${f === 'direccion' ? 160 : 80}"${f === 'phone' ? ' type="tel" inputmode="tel" placeholder="+56 9 …"' : f === 'email' ? ' type="email" inputmode="email"' : f === 'instagram' ? ' placeholder="@usuario"' : ''}></label>`).join('')}</div>
+    <label>Notas (solo tú las ves)<textarea name="notas" rows="2" maxlength="500" placeholder="Ej: talla XL, amigo de la U, prefiere retiro en Los Trapenses">${esc(c.notas || '')}</textarea></label>
+    ${c.orders.length ? `<p class="hint">Al guardar se actualizan nombre, teléfono y correo en ${c.orders.length === 1 ? 'su pedido' : 'sus ' + c.orders.length + ' pedidos'}.</p>` : ''}
+    <div class="actions"><button class="btn primary" type="submit">Guardar</button><button type="button" class="btn ghost" data-cli-cancel>Cancelar</button>
+    ${c.saved && !c.orders.length ? '<button type="button" class="link danger" data-cli-del>Eliminar cliente</button>' : ''}</div>
+  </form>`;
+}
+function renderClientes() {
+  if (!$('cli-list')) return;
+  const fe = document.activeElement; // no borrar lo que se está escribiendo (si llega un cambio de Firestore mientras editas)
+  if (cliEdit && fe && fe.closest && fe.closest('.cli-form') && /^(INPUT|TEXTAREA)$/.test(fe.tagName) && !renderClientes.force) return;
+  const list = clienteList();
+  const debe = list.filter((c) => c.debe > 0);
+  $('cli-kpis').innerHTML = [
+    [list.length, 'Clientes'],
+    [list.filter((c) => c.orders.length > 1).length, 'Compraron más de una vez'],
+    [list.filter((c) => c.phone).length, 'Con teléfono'],
+    ...(debe.length ? [[money(debe.reduce((s, c) => s + c.debe, 0)), `💰 Te deben · ${plural(debe.length, 'cliente', 'clientes')}`]] : []),
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  const q = $('cli-search').value.trim().toLowerCase();
+  const rows = q ? list.filter((c) => [c.name, c.phone, c.email, c.instagram, c.comuna, c.notas].join(' ').toLowerCase().includes(q)) : list;
+  const nuevo = cliEdit === '__nuevo' ? `<article class="card cli-card editing"><h3>Nuevo cliente</h3>${cliFormHtml({ id: '__nuevo', orders: [] })}</article>` : '';
+  $('cli-list').innerHTML = nuevo + (rows.length ? rows.map((c) => {
+    const wa = waLink(c.phone);
+    const ig = c.instagram ? String(c.instagram).replace(/^@/, '') : '';
+    if (cliEdit === c.id) return `<article class="card cli-card editing" data-cli="${esc(c.id)}"><h3>${esc(c.name || 'Cliente')}</h3>${cliFormHtml(c)}</article>`;
+    return `<article class="card cli-card" data-cli="${esc(c.id)}">
+      <div class="cli-head"><h3>${esc(c.name || '(sin nombre)')}</h3>
+        ${c.debe ? `<span class="pill red">💰 Te debe ${money(c.debe)}</span>` : ''}
+        <button type="button" class="btn ghost small" data-cli-edit>Editar</button></div>
+      <div class="cli-data">
+        ${c.phone ? `<span>📱 ${wa ? `<a href="${wa}" target="_blank" rel="noopener">${esc(c.phone)} · WhatsApp</a>` : esc(c.phone)}</span>` : '<span class="hint">Sin teléfono</span>'}
+        ${c.email ? `<span>✉ <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></span>` : '<span class="hint">Sin correo</span>'}
+        ${ig ? `<span>📷 <a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a></span>` : ''}
+        ${c.comuna || c.direccion ? `<span>📍 ${esc([c.direccion, c.comuna].filter(Boolean).join(', '))}</span>` : ''}
+      </div>
+      ${c.notas ? `<p class="cli-notas">📝 ${esc(c.notas)}</p>` : ''}
+      ${c.orders.length ? `<details class="cli-orders"><summary>${plural(c.orders.length, 'compra', 'compras')} · ${money(c.spent)} · última ${fmtDate(c.last)}</summary><ul>${c.orders.map((o) =>
+        `<li><a href="#pedidos" data-cli-order="${esc(o.id)}">${esc(o.id)}</a> · ${fmtDate(o.paidDate || o.createdDate)} · ${money(o.paidAmount != null ? o.paidAmount : o.total)}${porCobrar(o) ? ' <span class="pill red">por cobrar</span>' : ''}<br><small>${(o.lines || []).map((l) => esc(l.qty + ' × ' + l.name + (lineText(l) ? ' (' + lineText(l) + ')' : ''))).join(' · ')}</small></li>`).join('')}</ul></details>` : '<p class="hint">Sin compras todavía.</p>'}
+    </article>`;
+  }).join('') : '<p class="empty">No hay clientes que coincidan.</p>');
+}
+function renderClientesNow() { renderClientes.force = true; try { renderClientes(); } finally { renderClientes.force = false; } }
+$('cli-search').addEventListener('input', renderClientes);
+$('cli-new').addEventListener('click', () => { cliEdit = '__nuevo'; renderClientesNow(); const i = $('cli-list').querySelector('input[name="name"]'); if (i) i.focus(); });
+$('cli-list').addEventListener('click', async (e) => {
+  const ed = e.target.closest('[data-cli-edit]');
+  if (ed) { cliEdit = ed.closest('[data-cli]').dataset.cli; renderClientesNow(); const i = $('cli-list').querySelector('.editing input[name="phone"]'); if (i) i.focus(); return; }
+  if (e.target.closest('[data-cli-cancel]')) { cliEdit = null; renderClientesNow(); return; }
+  const del = e.target.closest('[data-cli-del]');
+  if (del) {
+    const id = del.closest('[data-cli-form]').dataset.cliForm;
+    if (!confirm('¿Eliminar este cliente?')) return;
+    try { await deleteDoc(doc(db, 'clientes', id)); cliEdit = null; toast('Cliente eliminado'); renderClientesNow(); } catch (err) { fail(err); }
+    return;
+  }
+  const o = e.target.closest('[data-cli-order]');
+  if (o) { e.preventDefault(); showTab('pedidos'); $('order-search').value = o.dataset.cliOrder; orderFilter = 'todos'; renderOrders(); window.scrollTo({ top: 0 }); }
+});
+$('cli-list').addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-cli-form]');
+  if (!f) return;
+  e.preventDefault();
+  const val = {};
+  CLI_FIELDS.forEach(([k]) => { val[k] = String((f.elements[k] || {}).value || '').trim(); });
+  val.email = val.email.toLowerCase();
+  if (!val.name) return toast('Falta el nombre');
+  let id = f.dataset.cliForm;
+  const c = clienteList().find((x) => x.id === id) || { orders: [] };
+  if (id === '__nuevo') {
+    id = 'c-' + normName(val.name).slice(0, 40) + '-' + Date.now().toString(36);
+  }
+  try {
+    await setDoc(doc(db, 'clientes', id), { ...val, updatedMs: Date.now() }, { merge: true });
+    // sus pedidos quedan amarrados a este cliente y con los datos nuevos
+    for (const o of c.orders) {
+      const cu = o.customer || {};
+      const patch = { clienteId: id };
+      if (val.name !== (cu.name || '')) patch['customer.name'] = val.name;
+      if (val.phone !== (cu.phone || '')) patch['customer.phone'] = val.phone;
+      if (val.email !== (cu.email || '')) patch['customer.email'] = val.email;
+      await updateDoc(doc(db, 'pedidos', o.id), patch);
+    }
+    cliEdit = null;
+    toast('Cliente guardado ✓');
+    renderClientesNow();
+  } catch (err) { fail(err); }
+});
+$('cli-export').addEventListener('click', () => {
+  downloadCsv(`clientes-twh-${C.todayCL()}.csv`, ['Nombre', 'Teléfono', 'Correo', 'Instagram', 'Comuna', 'Dirección', 'Notas', 'Compras', 'Total', 'Última compra', 'Te debe'],
+    clienteList().map((c) => [c.name, c.phone, c.email, c.instagram, c.comuna, c.direccion, c.notas, c.orders.length, Math.round(c.spent), c.last, Math.round(c.debe)]));
+});
+
