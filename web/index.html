@@ -104,7 +104,8 @@ TWH.loadData().then(function (d) {
     if (skip.indexOf('cat') < 0 && f.cat && p.type !== f.cat) return false;
     if (f.q && (p.name + ' ' + p.desc).toLowerCase().indexOf(f.q.toLowerCase()) < 0) return false;
     if (skip.indexOf('price') < 0 && f.price && PRICES[f.price] && !(p.price >= PRICES[f.price][1] && p.price < PRICES[f.price][2])) return false;
-    if (skip.indexOf('color') < 0 && f.color && p.colors.indexOf(f.color) < 0) return false;
+    // filtro de color: solo prendas con alguna talla disponible en ese color (sin control de stock = sí)
+    if (skip.indexOf('color') < 0 && f.color && (p.colors.indexOf(f.color) < 0 || C.totalStock(p, f.color) === 0)) return false;
     if (skip.indexOf('estado') < 0 && f.estado && ESTADOS[f.estado] && p.status !== f.estado) return false;
     if (skip.indexOf('talla') < 0 && f.talla && !hasSize(p, f.talla, skip.indexOf('color') >= 0 ? '' : f.color)) return false;
     return true;
