@@ -434,3 +434,41 @@ mark.falta { background: #FFE08A; color: #6b4a00; padding: 0 4px; border-radius:
 .pickup-tag b { color: var(--green); }
 .eta b { font-weight: 700; }
 .pickup-list { display: grid; gap: 8px; }
+
+/* ---------- Celular: ajustes finos (2026-12-11) ---------- */
+.main-pic { position: relative; }
+.pic-count { position: absolute; right: 10px; bottom: 10px; background: rgba(20,21,19,.72); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; pointer-events: none; }
+@media (min-width: 761px) { .pic-count { display: none; } }
+.off { white-space: nowrap; }
+@media (max-width: 760px) {
+  /* campos a 16 px: el iPhone no hace zoom al tocarlos */
+  .search input, #sort, select, input, textarea { font-size: 16px; }
+  .qty-row select { padding: 9px 12px; }
+  /* zonas de toque más grandes sin cambiar el diseño */
+  .icon-link::before { content: ''; position: absolute; inset: -10px -8px; }
+  .cats a { padding: 10px 0 8px; }
+  .cats { padding-block: 0 4px; gap: 22px; }
+  .crumbs a { display: inline-block; padding: 6px 0; }
+  .qf-size, .qf-color, .chip { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+  .crumbs { padding-block: 10px 6px; }
+  .foot a { padding: 8px 0; }
+  .qty button { width: 42px; height: 40px; font-size: 20px; }
+  .qty span { min-width: 30px; font-size: 16px; }
+  .linkbtn { font-size: 14px; padding: 10px 0 10px 12px; }
+  /* accesos por categoría: que entren el nombre y el precio */
+  .cat-tile { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .cat-tile .pic { width: 50px; height: 50px; }
+  .cat-tile b { font-size: 14.5px; }
+  .cat-tile span { font-size: 12.5px; }
+  /* tarjetas: envío y colores en dos líneas ordenadas (no cortadas) */
+  .item .body { padding: 12px 12px 14px; gap: 5px; }
+  .item .title { font-size: 14px; }
+  .item .price { font-size: 22px; }
+  .item .price .off { font-size: 12.5px; margin-left: 2px; }
+  .item .meta { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .item .ship { font-size: 12.5px; }
+  /* textos de ayuda más legibles */
+  .radio small, small.hint, .hint { font-size: 13px; }
+  .tag-pre { font-size: 10.5px; top: 8px; left: 8px; }
+}
+@media (max-width: 400px) { .cat-tile { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; padding: 10px 8px; } .cat-tile .pic { width: 44px; height: 44px; } .cat-tile b { font-size: 14px; } }
