@@ -55,6 +55,8 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 - **Celular** (bloque "Celular: ajustes finos" al final de `site.css`, 2026-12-11): campos a 16 px (sin zoom del iPhone), zonas de toque ≥ ~40 px (íconos, menú, migas, pie, −/+ y Quitar del carrito, filtros), accesos por categoría que no cortan el nombre, tarjetas con envío y colores en dos líneas y "% OFF" sin cortarse; en la ficha se **desliza la foto** con el dedo y hay contador 1/N. Revisado sin scroll horizontal en 360/390/414 px.
 - En computador la tienda usa `zoom` según el ancho (`site.css`: ≥1100 .72 … ≥2500 1.15; `.wrap` máx. 1560).
 - Las páginas funcionan con doble clic (rutas relativas, catálogo base); el pago solo funciona publicado.
+- **SEO** (2026-12-11, para búsquedas como "polera hombre"): portada con título/descripción "Poleras para hombre off road y 4x4", canonical, Open Graph y JSON-LD (OnlineStore + WebSite con búsqueda); `index.html` cambia título, descripción, canonical, título visible y el texto `#seo-text` del final según la categoría (`SEO` en el script); búsquedas internas con `noindex`. Ficha: título "… para hombre · Negro y Blanco | The White Hilux", descripción, canonical y JSON-LD Product (precio CLP, stock, marca). `web/robots.txt` (bloquea admin, carrito, gracias y pagos) y `sitemap.xml` que arma `scripts/sitemap.js` al publicar (paso de `pages.yml`). Falta que el dueño verifique el sitio en Google Search Console y envíe el sitemap.
+- Ficha: si la talla elegida tiene **1 unidad** muestra "¡Última unidad disponible!" en naranjo (`.stock.last`).
 - Ícono de pestaña: `web/assets/logos/favicon-twh.svg` (TWH rojo en Black Ops One, estirado en alto para leerse a 16 px, fondo oscuro).
 
 ### Compra, entrega y pedidos

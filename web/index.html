@@ -1,10 +1,29 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CL">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The White Hilux · Tienda off road</title>
-<meta name="description" content="Poleras, polerones, jockeys y stickers off road. Diseñados en Chile por @the.whitehilux.">
+<title>Poleras para hombre off road y 4x4 · Polerones y jockeys | The White Hilux</title>
+<meta name="description" content="Poleras para hombre con estilo off road, 4x4 y camionetas. Polerones, jockeys y stickers TWH. Envío a todo Chile y retiro gratis en Santiago.">
+<link rel="canonical" href="https://thewhitehilux.cavedevz.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The White Hilux">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Poleras para hombre off road y 4x4 | The White Hilux">
+<meta property="og:description" content="Poleras, polerones, jockeys y stickers para los amantes del off road, el 4x4 y las camionetas. Envío a todo Chile.">
+<meta property="og:url" content="https://thewhitehilux.cavedevz.com/">
+<meta property="og:image" content="https://thewhitehilux.cavedevz.com/assets/img/hilux/hilux-1.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"OnlineStore","@id":"https://thewhitehilux.cavedevz.com/#tienda","name":"The White Hilux","alternateName":"TWH","url":"https://thewhitehilux.cavedevz.com/",
+  "logo":"https://thewhitehilux.cavedevz.com/assets/img/email/logo-escudo.png","image":"https://thewhitehilux.cavedevz.com/assets/img/hilux/hilux-1.png",
+  "description":"Ropa off road y 4x4 para hombre: poleras, polerones, jockeys y stickers. Envío a todo Chile.",
+  "sameAs":["https://www.instagram.com/the.whitehilux/"],"areaServed":"CL","currenciesAccepted":"CLP"},
+ {"@type":"WebSite","@id":"https://thewhitehilux.cavedevz.com/#web","name":"The White Hilux","url":"https://thewhitehilux.cavedevz.com/","inLanguage":"es-CL",
+  "potentialAction":{"@type":"SearchAction","target":"https://thewhitehilux.cavedevz.com/index.html?q={search_term_string}","query-input":"required name=search_term_string"}}
+]}
+</script>
 <link rel="icon" href="assets/logos/favicon-twh.svg">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>
@@ -19,7 +38,7 @@
   <div class="wrap hero-in">
     <div>
       <img class="hero-mark" src="assets/logos/logo-oficial.svg" alt="The White Hilux · 4WD Race Dept.">
-      <p>Poleras, polerones, jockeys y stickers para los amantes del off road, el 4x4 y las camionetas.</p>
+      <p>Poleras para hombre, polerones, jockeys y stickers para los amantes del off road, el 4x4 y las camionetas.</p>
       <div class="ctas">
         <a class="btn accent" href="#productos">Ver colección</a>
       </div>
@@ -56,6 +75,12 @@
       <div class="empty-list" id="empty" hidden>No encontramos productos con esos filtros. <a href="index.html#productos">Ver toda la colección</a></div>
     </section>
   </div>
+  <!-- Texto para buscadores (y clientes): qué vendemos, con las palabras que la gente busca. Cambia según la categoría. -->
+  <section class="seo-text" id="seo-text">
+    <h2>Poleras para hombre con estilo off road</h2>
+    <p>En The White Hilux diseñamos <b>poleras para hombre</b>, polerones, jockeys y stickers para los que viven el off road, el 4x4 y las camionetas. Poleras de tela gruesa con estampados TWH en el pecho y la espalda, en negro y blanco, tallas S a XXL.</p>
+    <p>Hacemos <b>envío a todo Chile</b> (gratis en la Región Metropolitana sobre $40.000) y tienes <b>retiro gratis</b> en Lo Barnechea y Las Condes. Paga seguro con Mercado Pago.</p>
+  </section>
 </main>
 
 <div id="site-footer"></div>
@@ -190,7 +215,30 @@ TWH.loadData().then(function (d) {
   document.getElementById('active').innerHTML = chips.map(function (c) { return '<a class="chip" href="' + url(c[1]) + '">' + TWH.esc(c[0]) + ' ✕</a>'; }).join('') +
     (chips.length > 1 ? '<a class="chip" href="index.html#productos">Limpiar filtros</a>' : '');
 
-  var title = f.q ? 'Resultados para “' + f.q + '”' : (f.cat ? cats[f.cat] : (f.estado && ESTADOS[f.estado] ? ESTADOS[f.estado] : 'Toda la colección'));
+  // SEO por categoría: título de la pestaña, descripción para Google, título visible y texto de abajo
+  var SEO = {
+    polera: ['Poleras para hombre off road y 4x4 | The White Hilux', 'Poleras para hombre con estampados off road, 4x4 y camionetas. Tela gruesa, negro y blanco, tallas S a XXL. Envío a todo Chile y retiro gratis en Santiago.', 'Poleras para hombre',
+      'Poleras para hombre estilo off road', 'Nuestras <b>poleras de hombre</b> son de tela gruesa y de calidad, con estampados TWH chicos en el pecho y diseños en la espalda inspirados en el 4x4, las carreras y las camionetas. Las encuentras en negro y blanco, en tallas S, M, L, XL y XXL.'],
+    poleron: ['Polerones para hombre off road | The White Hilux', 'Polerones canguro para hombre con diseños off road y 4x4. Envío a todo Chile y retiro gratis en Santiago.', 'Polerones para hombre',
+      'Polerones para hombre off road', 'Polerones canguro con capucha y estampados TWH, para el frío de la cordillera o la ciudad.'],
+    jockey: ['Jockeys 5 paneles off road y 4x4 | The White Hilux', 'Jockeys de 5 paneles con parche tejido o bordado TWH, estilo off road. Envío a todo Chile.', 'Jockeys 5 paneles',
+      'Jockeys off road', 'Jockeys de 5 paneles con parches TWH, ajustables, para complementar tu polera.'],
+    stickers: ['Stickers 4x4 y off road para tu camioneta | The White Hilux', 'Stickers de vinilo troquelado de 10 cm con diseños TWH off road y 4x4 para tu camioneta, notebook o casco.', 'Stickers',
+      'Stickers para tu camioneta', 'Stickers de vinilo troquelado de 10 cm con los diseños TWH: para la camioneta, el notebook, el casco o donde quieras.'],
+    neumaticos: ['Neumáticos AT, RT y MT para camioneta 4x4 | The White Hilux', 'Neumáticos todo terreno AT, RT y MT para camionetas. Todas las medidas, con instalación y balanceo en Santiago. Cotiza por WhatsApp.', 'Neumáticos',
+      'Neumáticos para camioneta 4x4', 'Neumáticos AT, RT y MT en todas las medidas para tu camioneta. El precio incluye instalación y balanceo en la Región Metropolitana.']
+  };
+  var seo = f.cat && SEO[f.cat] && !f.q ? SEO[f.cat] : null;
+  if (seo) {
+    document.title = seo[0];
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', seo[1]);
+    var cn = document.querySelector('link[rel="canonical"]'); if (cn) cn.setAttribute('href', 'https://thewhitehilux.cavedevz.com/index.html?cat=' + f.cat);
+    document.getElementById('seo-text').innerHTML = '<h2>' + seo[3] + '</h2><p>' + seo[4] + '</p><p>Envío a todo Chile y <b>retiro gratis</b> en Lo Barnechea y Las Condes.</p>';
+  } else if (filtered) {
+    document.getElementById('seo-text').hidden = true;
+    if (f.q) { var rb = document.createElement('meta'); rb.name = 'robots'; rb.content = 'noindex, follow'; document.head.appendChild(rb); } // búsquedas internas: que Google no las guarde
+  }
+  var title = f.q ? 'Resultados para “' + f.q + '”' : (f.cat ? (seo ? seo[2] : cats[f.cat]) : (f.estado && ESTADOS[f.estado] ? ESTADOS[f.estado] : 'Toda la colección'));
   document.getElementById('list-title').textContent = title;
   document.getElementById('crumbs').innerHTML = filtered ? '<a href="index.html">Inicio</a> › ' + TWH.esc(title) : '';
 

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /carrito.html
+Disallow: /gracias.html
+Disallow: /pago-pendiente.html
+Disallow: /pago-fallido.html
+
+Sitemap: https://thewhitehilux.cavedevz.com/sitemap.xml

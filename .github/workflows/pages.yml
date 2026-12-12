@@ -4,7 +4,7 @@ name: Publicar tienda
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'scripts/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,7 @@ jobs:
           cp -r web/. _site/
           rm -rf _site/lib _site/tests _site/package.json _site/package-lock.json _site/node_modules _site/.gitignore
           touch _site/.nojekyll
+          node scripts/sitemap.js _site
       - name: Versión en los archivos (el navegador baja siempre los .js/.css nuevos)
         run: |
           V=${GITHUB_SHA::8}

@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CL">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="assets/logos/favicon-twh.svg">
 <title>Producto · The White Hilux</title>
+<meta name="description" content="Ropa off road y 4x4 para hombre de The White Hilux. Envío a todo Chile.">
+<link rel="canonical" href="https://thewhitehilux.cavedevz.com/producto.html">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
@@ -42,7 +44,26 @@
       root.innerHTML = '<div class="result"><h1>No encontramos ese producto</h1><p>Puede que ya no esté disponible.</p><a class="btn primary" href="index.html">Ver la tienda</a></div>';
       return;
     }
-    document.title = p.name + ' · The White Hilux';
+    // SEO: título y descripción para Google, link canónico y datos del producto (precio, stock, marca)
+    var PARA = { polera: ' para hombre', poleron: ' para hombre' };
+    document.title = p.name + (PARA[p.type] || '') + (p.colors && p.colors.length > 1 ? ' · ' + p.colors.map(function (c) { return d.config.colors[c]; }).join(' y ') : '') + ' | The White Hilux';
+    var SITE = 'https://thewhitehilux.cavedevz.com/';
+    var seoDesc = (p.desc || p.name) + ' ' + (p.cotizar ? 'Cotiza por WhatsApp.' : 'Envío a todo Chile y retiro gratis en Santiago.');
+    var mdesc = document.querySelector('meta[name="description"]'); if (mdesc) mdesc.setAttribute('content', seoDesc.slice(0, 160));
+    var canon = document.querySelector('link[rel="canonical"]'); if (canon) canon.setAttribute('href', SITE + 'producto.html?id=' + encodeURIComponent(p.id));
+    (function () {
+      var imgs = (p.imagesByColor ? [].concat.apply([], Object.keys(p.imagesByColor).map(function (c) { return p.imagesByColor[c]; })) : (p.images || [])).slice(0, 6);
+      var stockN = TWH.core.totalStock(p);
+      var ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc || p.name, sku: p.sku || p.id,
+        brand: { '@type': 'Brand', name: 'The White Hilux' }, category: d.config.categories[p.type],
+        image: imgs.map(function (x) { return SITE + x; }) };
+      if (p.colors && p.colors.length) ld.color = p.colors.map(function (c) { return d.config.colors[c]; }).join(', ');
+      if (p.type === 'polera' || p.type === 'poleron') ld.audience = { '@type': 'PeopleAudience', suggestedGender: 'male' };
+      if (p.price) ld.offers = { '@type': 'Offer', url: SITE + 'producto.html?id=' + encodeURIComponent(p.id), priceCurrency: 'CLP', price: p.price,
+        itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'The White Hilux' },
+        availability: p.status === 'proximamente' ? 'https://schema.org/PreOrder' : (stockN === 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock') };
+      var sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
+    })();
     TWH.track('prod', p.id); TWH.paso('producto');
     var cats = d.config.categories, cfg = d.config;
     document.getElementById('crumbs').innerHTML = '<a href="index.html">Tienda</a> › <a href="index.html?cat=' + p.type + '">' + cats[p.type] + '</a> › ' + TWH.esc(p.name);
@@ -235,8 +256,10 @@
       // Stock, cantidad y botones
       var colorOut = C.isSoldOut(p, st.design || st.color || undefined);
       var stockEl = document.getElementById('stock');
-      stockEl.className = 'stock' + (soon || colorOut ? ' none' : '');
-      stockEl.textContent = soon ? 'Próximamente · todavía no está a la venta' : (colorOut ? 'Agotado' + (p.designs ? ' en este diseño' : p.colors.length > 1 ? ' en ' + cfg.colors[st.color].toLowerCase() : '') : 'Stock disponible');
+      // talla elegida con 1 sola unidad: "Última unidad disponible"
+      var ult = !soon && !colorOut && st.size && left(st.size) === 1;
+      stockEl.className = 'stock' + (soon || colorOut ? ' none' : ult ? ' last' : '');
+      stockEl.textContent = soon ? 'Próximamente · todavía no está a la venta' : (colorOut ? 'Agotado' + (p.designs ? ' en este diseño' : p.colors.length > 1 ? ' en ' + cfg.colors[st.color].toLowerCase() : '') : ult ? '¡Última unidad disponible!' : 'Stock disponible');
       var max = Math.min(6, st.size ? left(st.size) - inCart(st.size) : 6);
       var qs = document.getElementById('qty'), prev = Number(qs.value) || 1;
       qs.innerHTML = '';

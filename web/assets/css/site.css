@@ -472,3 +472,13 @@ mark.falta { background: #FFE08A; color: #6b4a00; padding: 0 4px; border-radius:
   .tag-pre { font-size: 10.5px; top: 8px; left: 8px; }
 }
 @media (max-width: 400px) { .cat-tile { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; padding: 10px 8px; } .cat-tile .pic { width: 44px; height: 44px; } .cat-tile b { font-size: 14px; } }
+
+/* Ficha: talla con 1 sola unidad */
+.stock.last { color: #C2410C; }
+.stock.last::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #EA580C; margin-right: 7px; vertical-align: 1px; animation: twh-pulso 1.4s ease-in-out infinite; }
+@keyframes twh-pulso { 50% { opacity: .35; } }
+/* Texto para buscadores al final del listado */
+.seo-text { margin: 34px 0 10px; padding: 20px 22px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--muted); font-size: 14px; line-height: 1.6; }
+.seo-text h2 { margin: 0 0 6px; font-size: 17px; color: var(--text); }
+.seo-text p { margin: 6px 0 0; }
+.seo-text b { color: var(--text); font-weight: 600; }
