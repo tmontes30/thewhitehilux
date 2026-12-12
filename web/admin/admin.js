@@ -227,6 +227,22 @@ function waLink(phone) {
   return n ? `https://wa.me/${n}` : '';
 }
 
+// Línea de un pedido con la foto de lo que compraron: miniatura siempre visible; al tocarla se despliegan las fotos
+// de ese color (tocar una foto la abre grande) y un link a la ficha en la tienda.
+function orderLineHtml(l) {
+  const txt = `${l.qty} × <b>${esc(l.name)}</b> <small>${esc(lineText(l))}</small> ${l.sku ? '<span class="sku">' + esc(l.sku) + '</span>' : ''} — ${money(l.net != null ? l.net : l.total)}${l.offer ? ' <small>(oferta)</small>' : ''}`;
+  const p = productById(l.id);
+  if (!p) return `<li>${txt}</li>`;
+  let imgs = l.design ? [`assets/logos/${l.design}-claro.svg`] : C.orderedImages(p, l.color);
+  if (!imgs.length && p.images) imgs = p.images;
+  const back = imgs.find((src) => /-espalda/.test(src));
+  const thumb = '../' + (back || imgs[0] || 'assets/logos/cl-shop.svg');
+  const ficha = `../producto.html?id=${encodeURIComponent(l.id)}${l.color ? '&color=' + encodeURIComponent(l.color) : ''}${l.design ? '&d=' + encodeURIComponent(l.design) : ''}${l.size && l.size !== 'Única' ? '&talla=' + encodeURIComponent(l.size) : ''}`;
+  return `<li class="ol"><details><summary><img class="ol-thumb${l.design ? ' dz' : ''}" src="${esc(thumb)}" alt="" loading="lazy"><span class="ol-txt">${txt}</span><span class="ol-more">Fotos</span></summary>
+    <div class="ol-pics">${imgs.map((src) => `<a href="../${esc(src)}" target="_blank" rel="noopener"><img src="../${esc(src)}" alt="" loading="lazy"></a>`).join('')}
+      <a class="ol-ficha" href="${esc(ficha)}" target="_blank" rel="noopener">Ver ficha en la tienda ↗</a></div></details></li>`;
+}
+
 function lineText(l) {
   return [l.design_name, l.size && l.size !== 'Única' ? 'Talla ' + l.size : '', l.color_name].filter(Boolean).join(' · ');
 }
@@ -293,7 +309,7 @@ function orderCard(o) {
     </div>
     <div>
       <h4 class="hint" style="margin-bottom:4px">PRODUCTOS</h4>
-      <ul class="order-lines">${(o.lines || []).map((l) => `<li>${l.qty} × <b>${esc(l.name)}</b> <small>${esc(lineText(l))}</small> ${l.sku ? '<span class="sku">' + esc(l.sku) + '</span>' : ''} — ${money(l.net != null ? l.net : l.total)}${l.offer ? ' <small>(oferta)</small>' : ''}</li>`).join('')}
+      <ul class="order-lines">${(o.lines || []).map(orderLineHtml).join('')}
         <li><small>Subtotal ${money(o.subtotal)}${o.discount ? ' · Código ' + esc(o.discount.code) + ' -' + money(o.discount.amount) : ''} · Envío ${ship.cost ? money(ship.cost) : 'gratis'}${o.mpPaymentId ? ' · Pago MP #' + esc(o.mpPaymentId) : ''}</small></li>
       </ul>
     </div>

@@ -78,7 +78,7 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 
 Login con Google (correo admin). Al entrar muestra un círculo de carga (no el login) hasta confirmar la sesión. Pestañas:
 
-- **Pedidos**: alertas de entregas por vencer, filtros, búsqueda, estado (cambia fechas `preparingDate`/`shippedDate`/`deliveredDate`), courier + N° + link de seguimiento, nota interna, registro de avisos enviados (`notifs`: correos y push).
+- **Pedidos**: cada producto con su **foto** (miniatura del color comprado; al tocar la línea se despliegan las fotos de ese color, tocar una la abre grande, y "Ver ficha en la tienda ↗"; `orderLineHtml`), alertas de entregas por vencer, filtros, búsqueda, estado (cambia fechas `preparingDate`/`shippedDate`/`deliveredDate`), courier + N° + link de seguimiento, nota interna, registro de avisos enviados (`notifs`: correos y push).
   - **🔒 Costo real del envío** (`shipCostReal`, privado; nunca sale al cliente): monto o "Lo entregué yo ($0)"; elegir courier "Despacho propio" lo deja en $0 si estaba vacío. Utilidades lo usa; vacío = tarifa de la zona.
   - **+ Venta manual** (transferencia/efectivo): crea `pedidos/*` con `source: "manual"`, `paymentMethod`, `mpFee: 0`, precio editable, entrega en mano / retiro / despacho, descuenta stock (opcional) y `noEmails`. Casilla **Muestra** (prendas que se queda el dueño a precio costo: precio = costo promedio de Compras, `muestra: true`, utilidad ≈ $0, fuera del OTD).
 - **Ventas**: KPIs, ventas por día, más vendidos, stock bajo, ventas por SKU/categoría/región, descuentos usados, OTD por RM/regiones/retiro. **Tocar** una fila/barra filtra todo el tablero (pedido, producto, SKU, categoría, región, día o mes).

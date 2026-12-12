@@ -86,6 +86,21 @@ label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(-
 .order-body p { font-size: 14px; }
 .order-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
 .order-lines small { color: var(--muted); }
+/* Línea del pedido con foto: tocar despliega las fotos de ese color + link a la ficha */
+.order-lines .ol details > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: 4px 6px; margin: 0 -6px; border-radius: 8px; }
+.order-lines .ol details > summary::-webkit-details-marker { display: none; }
+.order-lines .ol details > summary:hover { background: rgba(0,0,0,.04); }
+.ol-thumb { width: 52px; height: 52px; flex: none; object-fit: cover; object-position: center 30%; border-radius: 8px; border: 1px solid var(--line, #ddd); background: #fff; }
+.ol-thumb.dz { object-fit: contain; background: #1b1c1a; padding: 4px; }
+.ol-txt { flex: 1; min-width: 0; }
+.ol-more { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--line, #ddd); border-radius: 999px; padding: 3px 10px; }
+.ol-more::after { content: ' ▾'; }
+.ol details[open] .ol-more::after { content: ' ▴'; }
+.ol-pics { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 6px; align-items: center; -webkit-overflow-scrolling: touch; }
+.ol-pics a:not(.ol-ficha) { flex: none; }
+.ol-pics img { display: block; width: 170px; height: 170px; object-fit: cover; object-position: center 30%; border-radius: 10px; border: 1px solid var(--line, #ddd); background: #fff; }
+.ol-ficha { flex: none; align-self: center; font-weight: 700; font-size: 13px; white-space: nowrap; padding: 10px 12px; border: 1px solid var(--line, #ddd); border-radius: 10px; }
+@media (max-width: 820px) { .ol-pics img { width: 140px; height: 140px; } .ol-thumb { width: 48px; height: 48px; } }
 .pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .pill.green { background: var(--green-soft); color: var(--green); }
 .pill.amber { background: var(--amber-soft); color: var(--amber); }
