@@ -260,7 +260,9 @@
     if (!r && !q.get('correo') && !q.get('cupon')) return '';
     if (r) {
       try {
-        var raw = atob(r.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((r.length + 3) % 4));
+        // el servidor lo arma en UTF-8: hay que decodificarlo como UTF-8 (si no, "Única" llegaba como "Ãšnica")
+        var bin = atob(r.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((r.length + 3) % 4)), raw;
+        try { raw = decodeURIComponent(escape(bin)); } catch (e2) { raw = bin; }
         var lines = JSON.parse(raw).map(function (x) { return { id: String(x[0]), size: String(x[1] || 'Única'), color: String(x[2] || ''), design: String(x[3] || ''), qty: Math.max(1, Math.min(10, Number(x[4]) || 1)) }; });
         if (lines.length) localStorage.setItem('twh-cart', JSON.stringify(lines));
       } catch (e) {}

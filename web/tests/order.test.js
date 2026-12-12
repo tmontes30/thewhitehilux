@@ -76,3 +76,10 @@ test('rechaza datos de cliente o dirección incompletos', () => {
   assert.throws(() => buildOrder({ items, customer, shipping: { ...rm, address: '' } }, products, config), /dirección/);
   assert.throws(() => buildOrder({ items: [], customer, shipping: rm }, products, config), /vacío/);
 });
+
+test('talla "Única" con tilde rota (link del recordatorio) se repara y se puede pagar', () => {
+  for (const roto of ['Ãšnica', 'Ã\u009anica']) {
+    const o = buildOrder({ items: [{ id: JOCKEY, size: roto, color: 'negro', qty: 1 }], customer, shipping: { method: 'retiro', pickupPoint: config.pickupPoints[0] } }, products, config);
+    assert.strictEqual(o.lines[0].size, 'Única');
+  }
+});

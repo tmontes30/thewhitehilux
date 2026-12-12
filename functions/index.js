@@ -127,7 +127,7 @@ exports.guardarCarrito = onRequest(
     const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
     if (!okCartId(cartId) || !okEmail(email)) return res.status(400).json({ error: 'Datos inválidos' });
     const items = (Array.isArray(body.items) ? body.items : []).slice(0, 30).map((i) => ({
-      id: String(i.id || '').slice(0, 80), size: String(i.size || '').slice(0, 12), color: String(i.color || '').slice(0, 20),
+      id: String(i.id || '').slice(0, 80), size: fixText(String(i.size || '').slice(0, 14)).slice(0, 12), color: String(i.color || '').slice(0, 20),
       design: String(i.design || '').slice(0, 40), qty: Math.max(1, Math.min(10, Math.round(Number(i.qty) || 1))),
     })).filter((i) => i.id);
     if (!items.length) return res.status(204).end();
@@ -227,6 +227,9 @@ async function ensureCuponCarrito() {
 }
 
 // Link para retomar la compra: lleva las líneas, el correo y el código
+// Repara textos con tildes rotas ("Ãšnica" → "Única"): pasaba con el link del correo de carrito abandonado.
+function fixText(s) { s = String(s == null ? '' : s); if (!/[ÃÂ]/.test(s)) return s; var W = '\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178'; try { return decodeURIComponent(s.replace(/[\s\S]/g, function (c) { var n = c.charCodeAt(0); if (n > 255) { var i = W.indexOf(c); if (i < 0) throw 0; n = 128 + i; } return '%' + (n < 16 ? '0' : '') + n.toString(16); })); } catch (e) { return s; } }
+
 function linkRecuperar(cart) {
   const items = (cart.items || []).map((l) => [l.id, l.size, l.color || '', l.design || '', l.qty]);
   const r = Buffer.from(JSON.stringify(items)).toString('base64url');

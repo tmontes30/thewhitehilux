@@ -244,7 +244,7 @@ function orderLineHtml(l) {
 }
 
 function lineText(l) {
-  return [l.design_name, l.size && l.size !== 'Única' ? 'Talla ' + l.size : '', l.color_name].filter(Boolean).join(' · ');
+  return [l.design_name, l.size && fixText(l.size) !== 'Única' ? 'Talla ' + fixText(l.size) : '', l.color_name].filter(Boolean).join(' · ');
 }
 
 // Avisos enviados por este pedido (correos al cliente, copia a la tienda, notificaciones push)
@@ -942,11 +942,13 @@ function downloadCsv(name, head, rows) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+// tildes rotas de carritos guardados antes del arreglo ("Ãšnica" → "Única")
+const fixText = (s) => { s = String(s == null ? '' : s); if (!/[ÃÂ]/.test(s)) return s; var W = '\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178'; try { return decodeURIComponent(s.replace(/[\s\S]/g, function (c) { var n = c.charCodeAt(0); if (n > 255) { var i = W.indexOf(c); if (i < 0) throw 0; n = 128 + i; } return '%' + (n < 16 ? '0' : '') + n.toString(16); })); } catch (e) { return s; } };
 const productById = (id) => data.products.find((p) => p.id === id);
 function skuOfLine(l) {
-  if (l.sku) return l.sku;
   const p = productById(l.id);
-  return p ? C.variantSku(p, l.color, l.size, l.design) : l.id;
+  if (l.sku && !/[ÃÂ]/.test(l.sku)) return l.sku;
+  return p ? C.variantSku(p, l.color, fixText(l.size), l.design) : l.sku || l.id;
 }
 const lineNet = (l) => (l.net != null ? l.net : l.total) || 0;
 const orderPaid = (o) => Number(o.paidAmount != null ? o.paidAmount : o.total) || 0;
@@ -2387,7 +2389,7 @@ function renderClienteIn() {
 const CT_HOURS = 12;
 const fmtMs = (ms) => { if (!ms) return '—'; const d = new Date(ms); return d.toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); };
 const tsMs = (t) => (t && t.toMillis ? t.toMillis() : t && t.seconds ? t.seconds * 1000 : 0);
-const lineVar = (l) => [l.design_name, l.size && l.size !== 'Única' ? l.size : '', l.color_name].filter(Boolean).join(', ');
+const lineVar = (l) => [l.design_name, l.size && fixText(l.size) !== 'Única' ? fixText(l.size) : '', l.color_name].filter(Boolean).join(', ');
 const lineTxt = (l) => `${l.qty} × ${l.name}${lineVar(l) ? ' (' + lineVar(l) + ')' : ''}`;
 const orderAmount = (o) => Number(o.paidAmount != null ? o.paidAmount : o.total) || 0;
 function contactList() {

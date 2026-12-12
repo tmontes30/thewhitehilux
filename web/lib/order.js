@@ -17,6 +17,9 @@ function str(v, max) {
   return typeof v === 'string' ? v.trim().slice(0, max) : '';
 }
 
+// Repara textos con tildes rotas ("Ãšnica" → "Única"): pasaba con el link del correo de carrito abandonado.
+function fixText(s) { s = String(s == null ? '' : s); if (!/[ÃÂ]/.test(s)) return s; var W = '\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178'; try { return decodeURIComponent(s.replace(/[\s\S]/g, function (c) { var n = c.charCodeAt(0); if (n > 255) { var i = W.indexOf(c); if (i < 0) throw 0; n = 128 + i; } return '%' + (n < 16 ? '0' : '') + n.toString(16); })); } catch (e) { return s; } }
+
 function lineSku(p, color, size, design) {
   if (!p.sku) return '';
   return [p.sku, color ? COLOR_CODE[color] || color.slice(0, 3).toUpperCase() : '', size === 'Única' || !size ? 'U' : size,
@@ -80,7 +83,7 @@ function priceCart(items, products, config, opts = {}) {
     // los productos a cotizar (neumáticos) nunca se pagan en la tienda: se cotizan por WhatsApp
     const product = products.find((p) => p.id === it.id && p.active !== false && !p.cotizar && (!p.status || p.status === 'disponible'));
     if (!product) throw new OrderError('Un producto del carrito ya no está disponible. Revisa el carrito.');
-    const size = str(it.size, 10);
+    const size = fixText(str(it.size, 12)).slice(0, 10);
     if (!product.sizes.includes(size)) throw new OrderError(`Elige una talla válida para ${product.name}.`);
     let color = '';
     if (product.colors.length) {
