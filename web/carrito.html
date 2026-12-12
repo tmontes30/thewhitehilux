@@ -144,9 +144,15 @@
     $('address-fields').hidden = retiro;
     $('pickup-fields').hidden = !retiro;
     var zone = retiro ? 'retiro' : ($('region').value === 'Región Metropolitana' ? 'rm' : ($('region').value ? 'regiones' : ''));
-    var pick = C.promiseRange(new Date(), 'retiro', data.settings);
-    $('pickup-hint').textContent = 'Retira ' + C.dayWord(pick.to) + ' · te escribimos por WhatsApp para coordinar';
-    var r = zone ? C.promiseRange(new Date(), zone, data.settings) : null;
+    var pv = pickupVal();
+    var pick = pv ? C.promiseRange(new Date(), 'retiro', data.settings, { weekend: C.weekendPickup(c, pv) }).to : C.bestPickup(new Date(), data.settings, c).date;
+    $('pickup-hint').textContent = 'Retira ' + C.dayWord(pick) + ' · te escribimos por WhatsApp para coordinar';
+    // cada punto con su día de retiro (Los Trapenses también sábado y domingo)
+    Array.prototype.forEach.call(document.querySelectorAll('#pickup-list [data-dia]'), function (el) {
+      el.textContent = 'Retiro ' + C.dayWord(C.promiseRange(new Date(), 'retiro', data.settings, { weekend: C.weekendPickup(c, el.getAttribute('data-dia')) }).to) +
+        (C.weekendPickup(c, el.getAttribute('data-dia')) ? ' · también sábado y domingo' : ' · lunes a viernes');
+    });
+    var r = zone ? C.promiseRange(new Date(), zone, data.settings, { weekend: C.weekendPickup(c, pv) }) : null;
     $('eta').innerHTML = !r ? '' : retiro
       ? 'Retiro gratis <b>' + C.dayWord(r.to) + '</b>' + (pickupVal() ? ' en ' + TWH.esc(pickupVal().split(' (')[0]) : '') + '.'
       : 'Llega <b>' + C.rangeText(r) + '</b>, si pagas hoy.';
@@ -321,7 +327,7 @@
     $('pickup-list').innerHTML = (d.config.pickupPoints || []).map(function (r) {
       var m = r.match(/^([^,]+), ([^(]+?)\s*\((.+)\)$/) || [r, r, '', ''];
       return '<label class="radio"><input type="radio" name="pickup" value="' + TWH.esc(r) + '"><span>' + TWH.esc(m[1]) + (m[2] ? ' · ' + TWH.esc(m[2]) : '') +
-        (m[3] ? '<small>' + TWH.esc(m[3].charAt(0).toUpperCase() + m[3].slice(1)) + '</small>' : '') + '</span></label>';
+        (m[3] ? '<small>' + TWH.esc(m[3].charAt(0).toUpperCase() + m[3].slice(1)) + '</small>' : '') + '<small class="pick-dia" data-dia="' + TWH.esc(r) + '"></small></span></label>';
     }).join('');
     loadDraft();
     render();

@@ -217,7 +217,7 @@ TWH.loadData().then(function (d) {
     document.getElementById('list-count').textContent = list.length + (list.length === 1 ? ' producto' : ' productos');
     document.getElementById('empty').hidden = list.length > 0;
     var free = cfg.freeShippingFrom;
-    var pickWord = C.dayWord(C.promiseRange(new Date(), 'retiro', d.settings).to);
+    var pickWord = C.dayWord(C.bestPickup(new Date(), d.settings, cfg).date);
     // Sin filtro de color: si una prenda tiene stock en otro color (ej. blanco), se muestra en ese color y esas tarjetas se
     // reparten entre las demás, para que el listado no se vea todo negro. Un color sin stock no se usa para la foto.
     function colorOk(p, c) {

@@ -89,6 +89,20 @@ test('retiro: mismo día antes de la hora de corte, si no el día hábil siguien
   assert.strictEqual(C.pickupDate(new Date('2026-11-21T08:00:00Z'), s), '2026-11-23'); // sábado temprano → lunes
 });
 
+test('retiro en Los Trapenses también sábado y domingo', () => {
+  const s = { pickupCutoff: '06:30', holidays: [] };
+  const cfg = { pickupPoints: ['Los Trapenses, Lo Barnechea (x)', 'Parque Araucano, Las Condes (y)'], pickupWeekend: ['Los Trapenses, Lo Barnechea (x)'] };
+  assert.strictEqual(C.pickupDate(new Date('2026-11-20T23:00:00Z'), s, true), '2026-11-21'); // viernes 20:00 → sábado
+  assert.strictEqual(C.pickupDate(new Date('2026-11-21T08:00:00Z'), s, true), '2026-11-21'); // sábado 05:00 → sábado
+  assert.strictEqual(C.pickupDate(new Date('2026-11-21T15:00:00Z'), s, true), '2026-11-22'); // sábado 12:00 → domingo
+  assert.deepStrictEqual(C.promiseRange('2026-11-20', 'retiro', s, { weekend: true }), { from: '2026-11-21', to: '2026-11-21' });
+  assert.deepStrictEqual(C.promiseRange('2026-11-20', 'retiro', s), { from: '2026-11-23', to: '2026-11-23' });
+  assert.strictEqual(C.weekendPickup(cfg, cfg.pickupPoints[0]), true);
+  assert.strictEqual(C.weekendPickup(cfg, cfg.pickupPoints[1]), false);
+  assert.deepStrictEqual(C.bestPickup(new Date('2026-11-21T15:00:00Z'), s, cfg), { date: '2026-11-22', points: [cfg.pickupPoints[0]] });
+  assert.deepStrictEqual(C.bestPickup(new Date('2026-11-18T09:00:00Z'), s, cfg), { date: '2026-11-18', points: cfg.pickupPoints });
+});
+
 test('textos de fechas', () => {
   assert.strictEqual(C.rangeText({ from: '2026-11-24', to: '2026-11-25' }), 'entre el martes 24 y el miércoles 25 de noviembre');
   assert.strictEqual(C.rangeText({ from: '2026-11-30', to: '2026-12-01' }), 'entre el lunes 30 de noviembre y el martes 1 de diciembre');

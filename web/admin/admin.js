@@ -431,7 +431,7 @@ $('orders').addEventListener('change', async (e) => {
       if (PAID.includes(to) && !PAID.includes(o.status)) {
         patch.paidDate = o.paidDate || C.todayCL();
         if (!o.promisedDate) {
-          const r = C.promiseRange(patch.paidDate, (o.shipping || {}).zone, data.settings);
+          const r = C.promiseRange(patch.paidDate, (o.shipping || {}).zone, data.settings, { weekend: C.weekendPickup(CFG, (o.shipping || {}).pickupPoint) });
           patch.promisedFrom = r.from;
           patch.promisedDate = r.to;
         }
@@ -2176,7 +2176,7 @@ $('manual-form').addEventListener('submit', async (e) => {
     const pt = shipSel === 'mano' ? 'Entrega en mano' : points[Number(shipSel.slice(1))] || '';
     shipping = { method: 'retiro', zone: 'retiro', zone_label: shipSel === 'mano' ? 'Entrega en mano' : 'Retiro gratis' + (pt ? ' en ' + pt : ''), cost: 0, free: true, region: '', comuna: '', address: '', notes: '', pickupPoint: pt };
   }
-  const range = C.promiseRange(paidDate, shipping.zone, data.settings);
+  const range = C.promiseRange(paidDate, shipping.zone, data.settings, { weekend: C.weekendPickup(CFG, shipping.pickupPoint) });
   const id = newManualId();
   const order = {
     id, source: 'manual', paymentMethod: $('mv-pay').value,

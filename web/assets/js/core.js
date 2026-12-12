@@ -185,19 +185,44 @@
       return d.toISOString().slice(11, 16);
     }
   }
-  // Día de retiro (Las Condes / Lo Barnechea) para un pago hecho en `date`
-  function pickupDate(date, settings) {
+  // ¿Se puede retirar ese día? Días hábiles; los puntos con retiro el fin de semana (config.pickupWeekend) también sábado y domingo.
+  function pickupOpen(ymd, holidays, weekend) {
+    var dow = parseYmd(ymd).getUTCDay();
+    if (weekend && (dow === 0 || dow === 6)) return true;
+    return isBusinessDay(ymd, holidays);
+  }
+  function nextPickup(ymd, holidays, weekend) {
+    var d = parseYmd(ymd);
+    do d.setUTCDate(d.getUTCDate() + 1); while (!pickupOpen(fmtYmd(d), holidays, weekend));
+    return fmtYmd(d);
+  }
+  // ¿Este punto de retiro atiende sábado y domingo?
+  function weekendPickup(config, point) { return !!(config && point && (config.pickupWeekend || []).indexOf(point) >= 0); }
+  // Día de retiro para un pago hecho en `date`. weekend = el punto atiende fines de semana.
+  function pickupDate(date, settings, weekend) {
     var s = settings || DEFAULT_SETTINGS;
     var day = todayCL(date);
     var cut = s.pickupCutoff || DEFAULT_SETTINGS.pickupCutoff;
-    if (isBusinessDay(day, s.holidays) && timeCL(date) < cut) return day;
-    return addBusinessDays(day, 1, s.holidays);
+    if (pickupOpen(day, s.holidays, weekend) && timeCL(date) < cut) return day;
+    return nextPickup(day, s.holidays, weekend);
   }
-  // Rango de entrega { from, to } para un pago hecho en `date` (Date) o el día `date` ('AAAA-MM-DD')
-  function promiseRange(date, zone, settings) {
+  // Retiro más pronto entre todos los puntos: { date, points: [puntos que pueden ese día] }
+  function bestPickup(date, settings, config) {
+    var pts = (config && config.pickupPoints) || [''];
+    var best = null, points = [];
+    pts.forEach(function (pt) {
+      var d = pickupDate(date, settings, weekendPickup(config, pt));
+      if (!best || d < best) { best = d; points = [pt]; } else if (d === best) points.push(pt);
+    });
+    return { date: best, points: points };
+  }
+  // Rango de entrega { from, to } para un pago hecho en `date` (Date) o el día `date` ('AAAA-MM-DD').
+  // opts.weekend: retiro en un punto que atiende fines de semana.
+  function promiseRange(date, zone, settings, opts) {
     var s = settings || DEFAULT_SETTINGS;
     if (zone === 'retiro') {
-      var p = typeof date === 'string' ? addBusinessDays(date, 1, s.holidays) : pickupDate(date, s);
+      var wk = !!(opts && opts.weekend);
+      var p = typeof date === 'string' ? nextPickup(date, s.holidays, wk) : pickupDate(date, s, wk);
       return { from: p, to: p };
     }
     var day = typeof date === 'string' ? date : todayCL(date);
@@ -260,7 +285,7 @@
     mergeCatalog: mergeCatalog, stockKey: stockKey, stockColors: stockColors, stockOf: stockOf, totalStock: totalStock,
     isSoldOut: isSoldOut, isBuyable: isBuyable,
     todayCL: todayCL, addBusinessDays: addBusinessDays, isBusinessDay: isBusinessDay, daysUntil: daysUntil,
-    deliveryDaysFor: deliveryDaysFor, promiseDate: promiseDate, promiseRange: promiseRange, pickupDate: pickupDate, timeCL: timeCL,
+    deliveryDaysFor: deliveryDaysFor, promiseDate: promiseDate, promiseRange: promiseRange, pickupDate: pickupDate, bestPickup: bestPickup, weekendPickup: weekendPickup, timeCL: timeCL,
     dayName: dayName, dayWord: dayWord, rangeText: rangeText, fulfilledDate: fulfilledDate, onTime: onTime, otd: otd,
     defaultSku: defaultSku, cleanSku: cleanSku, variantSku: variantSku, COLOR_CODE: COLOR_CODE,
     offerApplies: offerApplies, offerPrice: offerPrice, inDates: inDates, orderedImages: orderedImages

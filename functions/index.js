@@ -416,7 +416,7 @@ async function confirmPaid(orderId, payment) {
     if (PAID.includes(order.status) || order.status === 'cancelado') return { already: true, order };
 
     const paidDate = core.todayCL();
-    const range = core.promiseRange(new Date(), order.shipping.zone, data.settings);
+    const range = core.promiseRange(new Date(), order.shipping.zone, data.settings, { weekend: core.weekendPickup(data.config, order.shipping.pickupPoint) });
     const promisedDate = range.to;
     const promisedFrom = range.from;
 

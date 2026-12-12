@@ -25,6 +25,7 @@
       },
       // Puntos de retiro gratis (el cliente elige uno; se coordina el lugar exacto por WhatsApp)
       pickupPoints: ['Los Trapenses, Lo Barnechea (cerca del Líder Pie Andino)', 'Parque Araucano, Las Condes (Rosario Norte)'],
+      pickupWeekend: ['Los Trapenses, Lo Barnechea (cerca del Líder Pie Andino)'], // estos puntos también entregan sábado y domingo
       colors: { negro: 'Negro', blanco: 'Blanco' },
       categories: { polera: 'Poleras', poleron: 'Polerones', jockey: 'Jockeys', stickers: 'Stickers', neumaticos: 'Neumáticos' },
       regions: ['Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', 'Región Metropolitana',
