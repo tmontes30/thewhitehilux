@@ -483,3 +483,14 @@ label.check input { width: auto; }
 .cli-form textarea { width: 100%; }
 .link.danger { color: var(--red); }
 @media (max-width: 820px) { .cli-list { grid-template-columns: 1fr; } }
+
+/* Pedidos: cambio de talla o modelo */
+.ol-swaprow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px 62px; font-size: 13px; }
+.ol-swap { font-size: 13px; }
+.swap-form { margin: 6px 0 10px; padding: 12px 14px; border: 1px dashed var(--line, #ccc); border-radius: 10px; background: rgba(0,0,0,.025); display: grid; gap: 8px; }
+.swap-title { margin: 0; }
+.swap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; }
+.swap-grid label { display: grid; gap: 3px; font-size: 13px; font-weight: 600; }
+.swap-form .hint, .swap-form .warn { margin: 0; }
+.swap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 820px) { .ol-swaprow { margin-left: 0; } .swap-grid { grid-template-columns: 1fr 1fr; } .swap-grid label:first-child { grid-column: 1 / -1; } }

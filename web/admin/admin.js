@@ -247,10 +247,14 @@ function waLink(phone) {
 
 // Línea de un pedido con la foto de lo que compraron: miniatura siempre visible; al tocarla se despliegan las fotos
 // de ese color (tocar una foto la abre grande) y un link a la ficha en la tienda.
-function orderLineHtml(l) {
+function orderLineHtml(l, i, o) {
   const txt = `${l.qty} × <b>${esc(l.name)}</b> <small>${esc(lineText(l))}</small> ${l.sku ? '<span class="sku">' + esc(l.sku) + '</span>' : ''} — ${money(l.net != null ? l.net : l.total)}${l.offer ? ' <small>(oferta)</small>' : ''}`;
   const p = productById(l.id);
   if (!p) return `<li>${txt}</li>`;
+  // cambio de talla o modelo (solo pedidos pagados)
+  const canSwap = o && PAID.includes(o.status) && !p.cotizar;
+  const swapHtml = !canSwap ? '' : swap && swap.id === o.id && swap.i === i ? swapFormHtml(o, l)
+    : `<div class="ol-swaprow">${l.cambio ? `<span class="hint">🔄 Cambiado el ${fmtDate(l.cambio.date)} · antes: ${esc(l.cambio.from)}</span>` : ''}<button type="button" class="link ol-swap" data-swap="${i}">🔄 Cambiar talla o modelo</button></div>`;
   let imgs = l.design ? [`assets/logos/${l.design}-claro.svg`] : C.orderedImages(p, l.color);
   if (!imgs.length && p.images) imgs = p.images;
   const back = imgs.find((src) => /-espalda/.test(src));
@@ -258,7 +262,7 @@ function orderLineHtml(l) {
   const ficha = `../producto.html?id=${encodeURIComponent(l.id)}${l.color ? '&color=' + encodeURIComponent(l.color) : ''}${l.design ? '&d=' + encodeURIComponent(l.design) : ''}${l.size && l.size !== 'Única' ? '&talla=' + encodeURIComponent(l.size) : ''}`;
   return `<li class="ol"><details><summary><img class="ol-thumb${l.design ? ' dz' : ''}" src="${esc(thumb)}" alt="" loading="lazy"><span class="ol-txt">${txt}</span><span class="ol-more">Fotos</span></summary>
     <div class="ol-pics">${imgs.map((src) => `<a href="../${esc(src)}" target="_blank" rel="noopener"><img src="../${esc(src)}" alt="" loading="lazy"></a>`).join('')}
-      <a class="ol-ficha" href="${esc(ficha)}" target="_blank" rel="noopener">Ver ficha en la tienda ↗</a></div></details></li>`;
+      <a class="ol-ficha" href="${esc(ficha)}" target="_blank" rel="noopener">Ver ficha en la tienda ↗</a></div></details>${swapHtml}</li>`;
 }
 
 function lineText(l) {
@@ -328,7 +332,7 @@ function orderCard(o) {
     </div>
     <div>
       <h4 class="hint" style="margin-bottom:4px">PRODUCTOS</h4>
-      <ul class="order-lines">${(o.lines || []).map(orderLineHtml).join('')}
+      <ul class="order-lines">${(o.lines || []).map((l, i) => orderLineHtml(l, i, o)).join('')}
         <li><small>Subtotal ${money(o.subtotal)}${o.discount ? ' · Código ' + esc(o.discount.code) + ' -' + money(o.discount.amount) : ''} · Envío ${ship.cost ? money(ship.cost) : 'gratis'}${o.mpPaymentId ? ' · Pago MP #' + esc(o.mpPaymentId) : ''}</small></li>
       </ul>
     </div>
@@ -445,6 +449,120 @@ async function moveStock(o, sign) {
   if (args.length) await updateDoc(CATALOG, ...args);
   return args.length / 2;
 }
+
+// ---------- Cambio de talla o modelo dentro de un pedido ----------
+// La prenda anterior vuelve al stock y se descuenta la nueva. Queda registrado en la línea (cambio), en o.cambios y en los avisos.
+let swap = null; // { id, i, pid, color, design, size, n, diff, stock }
+function swapDefaults(s, keepSize) {
+  const p = productById(s.pid);
+  if (!p) return s;
+  const key = (c, d) => d || c;
+  s.design = p.designs && p.designs.length ? (p.designs.some((d) => d.id === s.design) ? s.design : p.designs[0].id) : '';
+  s.color = p.colors.length ? (p.colors.includes(s.color) ? s.color : (p.colors.find((c) => !p.stock || C.totalStock(p, c) > 0) || p.colors[0])) : '';
+  const conStock = p.stock ? p.sizes.filter((z) => C.stockOf(p, key(s.color, s.design), z) > 0) : p.sizes;
+  if (!(keepSize && p.sizes.includes(s.size))) s.size = conStock[0] || p.sizes[0] || '';
+  s.stock = !!p.stock || !!(productById(orders.find((x) => x.id === s.id).lines[s.i].id) || {}).stock;
+  return s;
+}
+function swapFormHtml(o, l) {
+  const p = productById(swap.pid);
+  const prods = data.products.filter((x) => !x.cotizar && (x.status !== 'oculto' || x.id === swap.pid));
+  const left = (z) => (p && p.stock ? C.stockOf(p, swap.design || swap.color, z) : null);
+  const unit = Math.round((l.net != null ? l.net : l.total) / l.qty);
+  const same = l.id === swap.pid && (l.color || '') === swap.color && (l.design || '') === swap.design && l.size === swap.size;
+  const nLeft = left(swap.size);
+  return `<div class="swap-form" data-swapform>
+    <p class="swap-title">🔄 Cambiar <b>${esc(l.name)}</b> <small>${esc(lineText(l))}</small> por:</p>
+    <div class="swap-grid">
+      <label>Producto<select data-sw="pid">${prods.map((x) => `<option value="${esc(x.id)}"${x.id === swap.pid ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      ${p && p.designs && p.designs.length ? `<label>Diseño<select data-sw="design">${p.designs.map((d) => `<option value="${esc(d.id)}"${d.id === swap.design ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label>` : ''}
+      ${p && p.colors.length ? `<label>Color<select data-sw="color">${p.colors.map((c) => `<option value="${c}"${c === swap.color ? ' selected' : ''}>${esc(CFG.colors[c])}${p.stock ? ` (${C.totalStock(p, c)})` : ''}</option>`).join('')}</select></label>` : ''}
+      <label>Talla<select data-sw="size">${(p ? p.sizes : []).map((z) => { const n = left(z); return `<option value="${esc(z)}"${z === swap.size ? ' selected' : ''}>${esc(z)}${n == null ? '' : n > 0 ? ` · quedan ${n}` : ' · sin stock'}</option>`; }).join('')}</select></label>
+      ${l.qty > 1 ? `<label>¿Cuántas cambia?<select data-sw="n">${Array.from({ length: l.qty }, (_, k) => k + 1).map((k) => `<option${k === swap.n ? ' selected' : ''}>${k}</option>`).join('')}</select></label>` : ''}
+      <label>Diferencia de precio <small class="hint">(opcional)</small><input type="number" step="1" inputmode="numeric" data-sw="diff" value="${swap.diff || ''}" placeholder="0"></label>
+    </div>
+    <p class="hint">Pagó ${money(unit)} c/u${p && p.price !== unit ? ` · el nuevo vale ${money(p.price)} → si te paga la diferencia escribe ${money(Math.max(0, (p.price - unit) * swap.n))}` : ''}. Si devuelves plata, ponla en negativo.</p>
+    ${nLeft === 0 ? '<p class="warn">⚠ No queda stock de esa talla: el stock quedaría en negativo.</p>' : ''}
+    ${swap.stock ? `<label class="check"><input type="checkbox" data-sw="stock" checked> Devolver la anterior al stock y descontar la nueva</label>` : ''}
+    <div class="swap-actions"><button type="button" class="btn primary small" data-swap-save${same ? ' disabled' : ''}>Guardar cambio</button><button type="button" class="btn ghost small" data-swap-cancel>Cancelar</button>${same ? '<span class="hint">Elige otra talla, color o modelo.</span>' : ''}</div>
+  </div>`;
+}
+async function saveSwap() {
+  const o = orders.find((x) => x.id === swap.id);
+  const lines = (o.lines || []).map((x) => ({ ...x }));
+  const old = lines[swap.i];
+  const p = productById(swap.pid), pOld = productById(old.id);
+  const n = Math.min(old.qty, Math.max(1, swap.n || 1));
+  const diff = Math.round(Number(swap.diff) || 0);
+  const keyNew = swap.design || swap.color;
+  if (p.stock && C.stockOf(p, keyNew, swap.size) < n && swap.stock && !confirm('No queda stock suficiente de la nueva talla. ¿Guardar igual? (el stock queda en negativo)')) return;
+  const rest = old.qty - n;
+  const part = (v) => Math.round((Number(v) || 0) * rest / old.qty); // lo que se queda en la línea original
+  const d = p.designs ? p.designs.find((x) => x.id === swap.design) : null;
+  const from = `${old.name}${lineText(old) ? ' · ' + lineText(old) : ''}`;
+  const total = (Number(old.total) || 0) - part(old.total) + diff;
+  const net = (old.net != null ? Number(old.net) : Number(old.total) || 0) - part(old.net != null ? old.net : old.total) + diff;
+  const nl = {
+    ...old, id: p.id, sku: C.variantSku(p, swap.color, swap.size, swap.design), name: p.name, type: p.type, size: swap.size,
+    color: swap.color || '', color_name: swap.color ? CFG.colors[swap.color] || swap.color : '', design: swap.design || '', design_name: d ? d.name : '',
+    qty: n, total, net, discount: (Number(old.discount) || 0) - part(old.discount), unit_price: Math.round(net / n),
+    cambio: { from, date: C.todayCL() },
+  };
+  if (rest > 0) {
+    Object.assign(old, { qty: rest, total: part(old.total), net: old.net != null ? part(old.net) : undefined, discount: part(old.discount) });
+    if (old.net === undefined) delete old.net;
+    lines.splice(swap.i + 1, 0, nl);
+  } else lines[swap.i] = nl;
+  const to = `${nl.name}${lineText(nl) ? ' · ' + lineText(nl) : ''}`;
+  const patch = {
+    lines,
+    cambios: [...(o.cambios || []), { date: C.todayCL(), at: new Date().toISOString(), qty: n, from, to, fromSku: old.sku || '', toSku: nl.sku, diff, stock: !!swap.stock }],
+    notifs: [...(o.notifs || []), { at: new Date().toISOString(), kind: `cambio: ${n} × ${from} → ${to}${diff ? ' (' + (diff > 0 ? '+' : '') + money(diff) + ')' : ''}`, channel: 'panel', to: auth.currentUser.email, ok: true, note: '' }],
+  };
+  if (diff) {
+    patch.subtotal = (Number(o.subtotal) || 0) + diff;
+    patch.total = (Number(o.total) || 0) + diff;
+    patch.paidAmount = (o.paidAmount != null ? Number(o.paidAmount) : Number(o.total) || 0) + diff;
+  }
+  await updateDoc(doc(db, 'pedidos', o.id), patch);
+  let moved = false;
+  if (swap.stock) {
+    const args = [];
+    if (pOld && pOld.stock) args.push(new FieldPath('products', old.id, 'stock', C.stockKey(old.design || old.color), old.size), increment(n));
+    if (p.stock) args.push(new FieldPath('products', p.id, 'stock', C.stockKey(keyNew), swap.size), increment(-n));
+    if (args.length) { await updateDoc(CATALOG, ...args); moved = true; }
+  }
+  swap = null;
+  toast(`Cambio guardado ✓${moved ? ' · stock actualizado' : ''}`);
+  renderOrders();
+}
+$('orders').addEventListener('click', async (e) => {
+  const open = e.target.closest('[data-swap]');
+  if (open) {
+    const o = orders.find((x) => x.id === open.closest('[data-id]').dataset.id);
+    const i = Number(open.dataset.swap), l = o.lines[i];
+    swap = swapDefaults({ id: o.id, i, pid: l.id, color: l.color || '', design: l.design || '', size: l.size, n: 1, diff: 0 }, true);
+    renderOrders();
+    return;
+  }
+  if (e.target.closest('[data-swap-cancel]')) { swap = null; renderOrders(); return; }
+  const sv = e.target.closest('[data-swap-save]');
+  if (sv && swap) {
+    sv.disabled = true;
+    try { await saveSwap(); } catch (err) { sv.disabled = false; fail(err); }
+  }
+});
+$('orders').addEventListener('change', (e) => {
+  const f = e.target.dataset && e.target.dataset.sw;
+  if (!f || !swap) return;
+  if (f === 'stock') { swap.stock = e.target.checked; return; }
+  if (f === 'diff') { swap.diff = e.target.value; return; }
+  if (f === 'n') swap.n = Number(e.target.value) || 1;
+  else swap[f] = e.target.value;
+  if (f === 'pid' || f === 'color' || f === 'design') swapDefaults(swap, true);
+  renderOrders();
+});
+$('orders').addEventListener('input', (e) => { if (swap && e.target.dataset && e.target.dataset.sw === 'diff') swap.diff = e.target.value; });
 
 $('orders').addEventListener('change', async (e) => {
   const card = e.target.closest('[data-id]');
