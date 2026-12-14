@@ -2443,6 +2443,52 @@ function pageName(k) {
   return PAGINAS[k] || k;
 }
 
+// Gráfico de visitantes por día (mín. 7 días para que se vea la tendencia; más de 120 días → por mes)
+function renderClChart(from, to, dias) {
+  const el = $('cl-chart');
+  if (!el) return;
+  const hoy = C.todayCL();
+  to = to || hoy;
+  from = from || dias[0] || hoy;
+  if (addDays(from, 6) > to) from = addDays(to, -6);
+  const dayOf = (d) => {
+    const E = (visitas[d] || {}).embudo || {};
+    return { v: Number(E.visitantes) || 0, s: Number(E.sesiones) || 0, pv: sumOf((visitas[d] || {}).pv), c: Number(E.compra) || 0 };
+  };
+  const wd = (d) => new Date(d + 'T12:00:00').toLocaleDateString('es-CL', { weekday: 'short' }).replace('.', '');
+  let buckets = [];
+  let nDays = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) nDays++;
+  if (nDays <= 120) {
+    for (let d = from; d <= to; d = addDays(d, 1)) buckets.push({ k: d, label: wd(d) + ' ' + d.slice(8) + '-' + d.slice(5, 7), ...dayOf(d) });
+  } else {
+    const m = {};
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      const k = d.slice(0, 7), x = dayOf(d);
+      m[k] = m[k] || { k, label: 'Mes ' + k.split('-').reverse().join('-'), v: 0, s: 0, pv: 0, c: 0 };
+      ['v', 's', 'pv', 'c'].forEach((f) => (m[k][f] += x[f]));
+    }
+    buckets = Object.values(m);
+  }
+  const total = buckets.reduce((t, b) => t + b.v, 0);
+  if (!total) { el.innerHTML = '<p class="empty" style="padding:20px 0">Todavía no hay visitantes en este período.</p>'; return; }
+  const max = Math.max(1, ...buckets.map((b) => b.v));
+  const best = buckets.reduce((a, b) => (b.v > a.v ? b : a));
+  const prom = Math.round((total / buckets.length) * 10) / 10;
+  const n = (x) => x.toLocaleString('es-CL');
+  el.innerHTML = `<div class="bars cl-bars">${buckets.map((b) => `<div class="bar${b.v ? '' : ' zero'}${b.k === hoy ? ' today' : ''}" data-clb="${esc(`${b.label}: ${n(b.v)} visitantes · ${n(b.s)} visitas · ${n(b.pv)} páginas vistas${b.c ? ` · ${n(b.c)} compra${b.c > 1 ? 's' : ''}` : ''}`)}" style="height:${b.v ? Math.max(3, (b.v / max) * 100) : 1}%" title="${b.label}: ${n(b.v)} visitantes"></div>`).join('')}</div>
+    <div class="bars-axis"><span>${buckets[0].label}</span><span>Promedio: ${n(prom)} ${nDays > 120 ? 'por mes' : 'por día'} · Mejor: ${best.label} (${n(best.v)})</span><span>${buckets[buckets.length - 1].label}</span></div>`;
+}
+$('cl-chart').addEventListener('click', (e) => showClBar(e));
+$('cl-chart').addEventListener('mouseover', (e) => showClBar(e));
+function showClBar(e) {
+  const b = e.target.closest('[data-clb]');
+  if (!b) return;
+  $('cl-chart').querySelectorAll('.bar.sel').forEach((x) => x.classList.remove('sel'));
+  b.classList.add('sel');
+  $('cl-chart-info').textContent = b.dataset.clb;
+}
+
 function renderCliente() {
   try { renderClienteIn(); } catch (err) {
     console.error(err);
@@ -2475,6 +2521,8 @@ function renderClienteIn() {
     [sumOf(S.cart), 'Agregados al carro'],
     [paid.length, `Ventas web · conversión ${conv.toLocaleString('es-CL')}%`],
   ].map(([v, l]) => `<div class="stat"><b>${Number(v).toLocaleString('es-CL')}</b><span>${l}</span></div>`).join('');
+
+  renderClChart(from, to, dias);
 
   // Embudo
   const pasos = [['sesiones', 'Entraron a la tienda'], ['producto', 'Vieron un producto'], ['carrito', 'Agregaron al carro'], ['checkout', 'Fueron a pagar'], ['compra', 'Compraron']];
