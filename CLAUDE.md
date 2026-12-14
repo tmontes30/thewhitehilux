@@ -40,7 +40,7 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 ### Datos
 - `web/data/catalog.js`: catálogo **base** (productos, fotos, tallas, colores, diseños del sticker, envíos, config). Lo leen las páginas y el servidor.
 - El **panel** guarda en Firestore `tienda/catalogo` el nombre, precio, descripción, estado (Disponible / Próximamente / Oculto), SKU y stock de cada producto, más ofertas y ajustes; eso **pisa** al catálogo base. `web/assets/js/core.js` hace la mezcla (`mergeCatalog`), el stock, los SKU, los días hábiles y el OTD (lo comparten tienda, panel y funciones).
-- Config en `catalog.js`: `whatsapp`, `email`, `freeShippingFrom` (40.000, solo RM), envío RM 3.990 / regiones 5.990 / retiro 0, `pickupPoints`, `colors`, `categories` (polera, poleron, jockey, stickers, neumaticos), `regions`, `legal`.
+- Config en `catalog.js`: `whatsapp`, `email`, `freeShippingFrom` (40.000, solo RM), envío RM 3.990 / regiones 5.990 / retiro 0, `pickupPoints`, `colors`, `categories` (orden del menú y los accesos: polera, neumaticos, poleron, jockey, stickers), `regions`, `legal`.
 
 ### Páginas
 - `index.html`: portada (banner `web/assets/img/hilux/`, accesos por categoría) + listado.
@@ -75,6 +75,7 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 - Un **diseño por cada logo numerado** de la hoja (`disenos/logos/_todos.png`), en ese orden (51). $2.990, vinilo 10 cm.
 - **Stock por diseño**: `core.js` `stockColors(p)` devuelve los ids de diseño cuando el producto tiene `designs`; en todos lados la variante de stock es `l.design || l.color` (servidor `lib/order.js` y webhook, panel `moveStock`/Compras/venta manual, carrito, ficha). Panel: "Controlar stock por diseño" (una fila por logo con miniatura). Tienda: diseños sin stock en gris y AGOTADO; la ficha abre en el primero con stock. Variante SKU del diseño = 10 caracteres del id.
 - Sin control de stock + Disponible = todos los diseños se pueden comprar sin límite.
+- Se dibuja como sticker **negro** con el logo para prenda oscura (`mockups.js` `fixedDark`; en la ficha los botones de diseño también en negro, `.dz-choice`), desde 2026-12-14.
 
 ---
 

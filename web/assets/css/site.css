@@ -150,6 +150,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .toolbar select { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 8px 10px; font-size: 14px; color: var(--text); }
 /* Diseño de sticker sin stock */
 .color-choice.out { opacity: .35; filter: grayscale(1); }
+.color-choice.dz-choice { background: #141414; border-color: #3a3a3a; }
 
 /* Productos a cotizar (neumáticos) */
 .price.cotizar { color: var(--text); font-weight: 700; }

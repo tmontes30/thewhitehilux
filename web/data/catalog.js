@@ -27,7 +27,7 @@
       pickupPoints: ['Los Trapenses, Lo Barnechea (cerca del Líder Pie Andino)', 'Parque Araucano, Las Condes (Rosario Norte)'],
       pickupWeekend: ['Los Trapenses, Lo Barnechea (cerca del Líder Pie Andino)'], // estos puntos también entregan sábado y domingo
       colors: { negro: 'Negro', blanco: 'Blanco' },
-      categories: { polera: 'Poleras', poleron: 'Polerones', jockey: 'Jockeys', stickers: 'Stickers', neumaticos: 'Neumáticos' },
+      categories: { polera: 'Poleras', neumaticos: 'Neumáticos', poleron: 'Polerones', jockey: 'Jockeys', stickers: 'Stickers' },
       regions: ['Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', 'Región Metropolitana',
         "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'La Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes']
     },

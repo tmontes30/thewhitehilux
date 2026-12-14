@@ -190,7 +190,7 @@
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'color-choice'; b.title = dd.name; b.setAttribute('aria-label', dd.name);
             b.dataset.d = dd.id;
-            b.innerHTML = '<img src="assets/logos/' + dd.id + '-claro.svg" alt="">';
+            b.classList.add('dz-choice'); b.innerHTML = '<img src="assets/logos/' + dd.id + '.svg" alt="">';
             b.addEventListener('click', function () { if (st.design !== dd.id) { st.design = dd.id; st.view = 0; render(); } });
             ds.appendChild(b);
           });
