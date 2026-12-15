@@ -6,7 +6,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, orderBy,
-  limit, increment, FieldPath, serverTimestamp, deleteField, getDocs
+  limit, increment, FieldPath, serverTimestamp, deleteField, getDocs, writeBatch
 } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
 
 const F = window.TWH_FIREBASE;
@@ -438,16 +438,46 @@ $('alert').addEventListener('click', (e) => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
-// Devuelve (+1) o descuenta (-1) del stock las unidades de un pedido
-async function moveStock(o, sign) {
-  const args = [];
-  (o.lines || []).forEach((l) => {
+// Movimientos de stock de una lista de líneas, sumados por variante (producto + color/diseño + talla).
+// Solo productos con control de stock. Devuelve { 'id|variante|talla': cantidad }.
+function stockMoves(lines, sign, acc) {
+  const m = acc || {};
+  (lines || []).forEach((l) => {
     const p = data.products.find((x) => x.id === l.id);
-    if (!p || !p.stock) return;
-    args.push(new FieldPath('products', l.id, 'stock', C.stockKey(l.design || l.color), l.size), increment(sign * l.qty));
+    const q = Math.round(Number(l.qty) || 0);
+    if (!p || !p.stock || !q) return;
+    const k = [l.id, C.stockKey(l.design || l.color), l.size].join('|');
+    m[k] = (m[k] || 0) + sign * q;
   });
-  if (args.length) await updateDoc(CATALOG, ...args);
+  return m;
+}
+// Agrega al lote (writeBatch) la actualización del catálogo con esos movimientos; devuelve cuántas variantes cambian
+function batchStock(batch, moves) {
+  const args = [];
+  Object.keys(moves).forEach((k) => {
+    if (!moves[k]) return;
+    const [id, key, size] = k.split('|');
+    args.push(new FieldPath('products', id, 'stock', key, size), increment(moves[k]));
+  });
+  if (args.length) batch.update(CATALOG, args[0], args[1], ...args.slice(2));
   return args.length / 2;
+}
+// ¿Las unidades de este pedido están descontadas del stock?
+// Pedidos nuevos lo guardan en o.stockOut. En los antiguos: pagados = sí (el webhook o la venta manual las descontó); otros = no se sabe (null).
+function stockOutOf(o) {
+  if (typeof o.stockOut === 'boolean') return o.stockOut;
+  return PAID.includes(o.status) ? true : null;
+}
+// Variantes con menos stock del que se va a descontar (para avisar antes de dejarlo en negativo)
+function faltantes(moves) {
+  return Object.keys(moves).filter((k) => moves[k] < 0).map((k) => {
+    const [id, key, size] = k.split('|');
+    const p = productById(id);
+    const hay = C.stockOf(p, key === 'unico' ? '' : key, size);
+    if (hay >= -moves[k]) return '';
+    const d = p.designs ? (p.designs.find((x) => x.id === key) || {}).name : '';
+    return `• ${p.name}${d ? ' · ' + d : key !== 'unico' ? ' · ' + (CFG.colors[key] || key) : ''} · ${size}: quedan ${hay}, se descuentan ${-moves[k]}`;
+  }).filter(Boolean);
 }
 
 // ---------- Cambio de talla o modelo dentro de un pedido ----------
@@ -461,7 +491,7 @@ function swapDefaults(s, keepSize) {
   s.color = p.colors.length ? (p.colors.includes(s.color) ? s.color : (p.colors.find((c) => !p.stock || C.totalStock(p, c) > 0) || p.colors[0])) : '';
   const conStock = p.stock ? p.sizes.filter((z) => C.stockOf(p, key(s.color, s.design), z) > 0) : p.sizes;
   if (!(keepSize && p.sizes.includes(s.size))) s.size = conStock[0] || p.sizes[0] || '';
-  s.stock = !!p.stock || !!(productById(orders.find((x) => x.id === s.id).lines[s.i].id) || {}).stock;
+  s.stock = stockOutOf(orders.find((x) => x.id === s.id)) !== false; // solo si las unidades del pedido están descontadas
   return s;
 }
 function swapFormHtml(o, l) {
@@ -483,11 +513,13 @@ function swapFormHtml(o, l) {
     </div>
     <p class="hint">Pagó ${money(unit)} c/u${p && p.price !== unit ? ` · el nuevo vale ${money(p.price)} → si te paga la diferencia escribe ${money(Math.max(0, (p.price - unit) * swap.n))}` : ''}. Si devuelves plata, ponla en negativo.</p>
     ${nLeft === 0 ? '<p class="warn">⚠ No queda stock de esa talla: el stock quedaría en negativo.</p>' : ''}
-    ${swap.stock ? `<label class="check"><input type="checkbox" data-sw="stock" checked> Devolver la anterior al stock y descontar la nueva</label>` : ''}
+    <p class="hint">${swap.stock ? '📦 Al guardar, la anterior vuelve al stock y se descuenta la nueva.' : '📦 Este pedido no descontó stock, así que el cambio tampoco lo mueve.'}</p>
     <div class="swap-actions"><button type="button" class="btn primary small" data-swap-save${same ? ' disabled' : ''}>Guardar cambio</button><button type="button" class="btn ghost small" data-swap-cancel>Cancelar</button>${same ? '<span class="hint">Elige otra talla, color o modelo.</span>' : ''}</div>
   </div>`;
 }
+let swapSaving = false;
 async function saveSwap() {
+  if (swapSaving) return; // evita guardar dos veces con doble clic
   const o = orders.find((x) => x.id === swap.id);
   const lines = (o.lines || []).map((x) => ({ ...x }));
   const old = lines[swap.i];
@@ -495,7 +527,7 @@ async function saveSwap() {
   const n = Math.min(old.qty, Math.max(1, swap.n || 1));
   const diff = Math.round(Number(swap.diff) || 0);
   const keyNew = swap.design || swap.color;
-  if (p.stock && C.stockOf(p, keyNew, swap.size) < n && swap.stock && !confirm('No queda stock suficiente de la nueva talla. ¿Guardar igual? (el stock queda en negativo)')) return;
+  if (!old || old.qty < 1) return;
   const rest = old.qty - n;
   const part = (v) => Math.round((Number(v) || 0) * rest / old.qty); // lo que se queda en la línea original
   const d = p.designs ? p.designs.find((x) => x.id === swap.design) : null;
@@ -524,17 +556,21 @@ async function saveSwap() {
     patch.total = (Number(o.total) || 0) + diff;
     patch.paidAmount = (o.paidAmount != null ? Number(o.paidAmount) : Number(o.total) || 0) + diff;
   }
-  await updateDoc(doc(db, 'pedidos', o.id), patch);
-  let moved = false;
-  if (swap.stock) {
-    const args = [];
-    if (pOld && pOld.stock) args.push(new FieldPath('products', old.id, 'stock', C.stockKey(old.design || old.color), old.size), increment(n));
-    if (p.stock) args.push(new FieldPath('products', p.id, 'stock', C.stockKey(keyNew), swap.size), increment(-n));
-    if (args.length) { await updateDoc(CATALOG, ...args); moved = true; }
-  }
-  swap = null;
-  toast(`Cambio guardado ✓${moved ? ' · stock actualizado' : ''}`);
-  renderOrders();
+  // pedido y stock se guardan juntos (o se guarda todo o nada)
+  const moves = swap.stock ? stockMoves([{ ...old, qty: n }], +1, stockMoves([nl], -1)) : {};
+  const falta = faltantes(moves);
+  if (falta.length && !confirm('No queda stock suficiente:\n' + falta.join('\n') + '\n\n¿Guardar igual? (el stock queda en negativo)')) return;
+  patch.cambios[patch.cambios.length - 1].stock = !!swap.stock;
+  swapSaving = true;
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'pedidos', o.id), patch);
+    const moved = batchStock(batch, moves);
+    await batch.commit();
+    swap = null;
+    toast(`Cambio guardado ✓${moved ? ' · stock actualizado' : ''}`);
+    renderOrders();
+  } finally { swapSaving = false; }
 }
 $('orders').addEventListener('click', async (e) => {
   const open = e.target.closest('[data-swap]');
@@ -555,7 +591,6 @@ $('orders').addEventListener('click', async (e) => {
 $('orders').addEventListener('change', (e) => {
   const f = e.target.dataset && e.target.dataset.sw;
   if (!f || !swap) return;
-  if (f === 'stock') { swap.stock = e.target.checked; return; }
   if (f === 'diff') { swap.diff = e.target.value; return; }
   if (f === 'n') swap.n = Number(e.target.value) || 1;
   else swap[f] = e.target.value;
@@ -590,14 +625,27 @@ $('orders').addEventListener('change', async (e) => {
           patch.promisedDate = r.to;
         }
         if (o.paidAmount == null) patch.paidAmount = o.total;
-        if (confirm('¿Descontar estas unidades del stock?')) await moveStock(o, -1);
       }
-      if (to === 'cancelado' && PAID.includes(o.status) && confirm('Pedido cancelado. ¿Devolver las unidades al stock?')) {
-        const n = await moveStock(o, +1);
-        if (n) toast('Stock devuelto');
+      // Stock: se descuenta al pasar a pagado y se devuelve al cancelar, una sola vez (o.stockOut lo recuerda)
+      const out = stockOutOf(o);
+      let moves = {};
+      if (PAID.includes(to) && !PAID.includes(o.status)) {
+        if (out === true) toast('Las unidades de este pedido ya estaban descontadas: el stock no cambia');
+        else if (confirm('¿Descontar estas unidades del stock?')) { moves = stockMoves(o.lines, -1); patch.stockOut = true; }
+        else patch.stockOut = false;
       }
-      await updateDoc(ref, patch);
-      toast('Estado: ' + C.ORDER_STATUS[to]);
+      if (to === 'cancelado' && o.status !== 'cancelado') {
+        if (out === false) { /* nunca se descontaron: no hay nada que devolver */ }
+        else if (confirm('Pedido cancelado. ¿Devolver las unidades al stock?')) { moves = stockMoves(o.lines, +1); patch.stockOut = false; }
+        else if (out === true) patch.stockOut = true;
+      }
+      const falta = faltantes(moves);
+      if (falta.length && !confirm('No queda stock suficiente:\n' + falta.join('\n') + '\n\n¿Cambiar el estado igual? (el stock queda en negativo)')) { e.target.value = o.status; return; }
+      const batch = writeBatch(db);
+      batch.update(ref, patch);
+      const n = batchStock(batch, moves);
+      await batch.commit();
+      toast('Estado: ' + C.ORDER_STATUS[to] + (n ? (Object.values(moves)[0] > 0 ? ' · stock devuelto' : ' · stock descontado') : ''));
     }
     if (act === 'promise' && e.target.value) {
       const patch = { promisedDate: e.target.value };
@@ -2184,9 +2232,9 @@ function mDefaults(l) {
   const p = productById(l.id);
   if (!p) return l;
   l.color = p.colors.length ? (p.colors.includes(l.color) ? l.color : p.colors[0]) : '';
+  l.design = p.designs && p.designs.length ? (p.designs.some((d) => d.id === l.design) ? l.design : p.designs[0].id) : '';
   const conStock = p.stock ? p.sizes.filter((z) => C.stockOf(p, l.design || l.color, z) > 0) : p.sizes;
   l.size = p.sizes.includes(l.size) ? l.size : conStock[0] || p.sizes[0];
-  l.design = p.designs && p.designs.length ? (p.designs.some((d) => d.id === l.design) ? l.design : p.designs[0].id) : '';
   l.price = manual && manual.muestra ? Math.round(costoLinea(l).v) : p.price;
   return l;
 }
@@ -2315,8 +2363,10 @@ function closeManual() {
   $('manual-form').hidden = true;
   document.body.classList.remove('sheet-open');
 }
+let manualSaving = false;
 $('manual-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (manualSaving || !manual) return; // evita crear la venta dos veces con doble clic
   const name = $('mv-name').value.trim();
   if (name.length < 2) return toast('Escribe el nombre del cliente', true);
   const lines = manual.lines.filter((l) => productById(l.id) && l.qty > 0).map((l) => {
@@ -2362,9 +2412,19 @@ $('manual-form').addEventListener('submit', async (e) => {
   };
   if (status !== 'pagado') order.preparingDate = paidDate;
   if (status === 'entregado') { order.shippedDate = paidDate; order.deliveredDate = paidDate; }
+  const moves = $('mv-stock').checked ? stockMoves(lines, -1) : {};
+  order.stockOut = $('mv-stock').checked;
+  const falta = faltantes(moves);
+  if (falta.length && !confirm('No queda stock suficiente:\n' + falta.join('\n') + '\n\n¿Guardar la venta igual? (el stock queda en negativo)')) return;
+  const btn = $('manual-form').querySelector('[type="submit"]');
+  manualSaving = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
   try {
-    await setDoc(doc(db, 'pedidos', id), order);
-    if ($('mv-stock').checked) await moveStock(order, -1);
+    // pedido y stock se guardan juntos: o se guarda todo o nada
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'pedidos', id), order);
+    batchStock(batch, moves);
+    await batch.commit();
     toast(manual.muestra ? `Muestra ${id} guardada ✓ (a costo, descontada del stock)` : `Venta ${id} guardada ✓`);
     manual = null;
     closeManual();
@@ -2372,6 +2432,9 @@ $('manual-form').addEventListener('submit', async (e) => {
     renderOrders();
   } catch (err) {
     fail(err);
+    if (btn) { btn.disabled = false; btn.textContent = 'Guardar venta'; }
+  } finally {
+    manualSaving = false;
   }
 });
 
