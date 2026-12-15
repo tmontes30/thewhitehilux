@@ -27,7 +27,7 @@
       <button type="button" data-tab="clientes" aria-pressed="false">Clientes</button>
       <button type="button" data-tab="cliente" aria-pressed="false">Conversión</button>
       <button type="button" data-tab="contactos" aria-pressed="false">Contactos</button>
-      <button type="button" data-tab="productos" aria-pressed="false">Productos y stock</button>
+      <button type="button" data-tab="productos" aria-pressed="false">Stock</button>
       <button type="button" data-tab="compras" aria-pressed="false">Compras</button>
       <button type="button" data-tab="descuentos" aria-pressed="false">Descuentos</button>
       <button type="button" data-tab="configurador" aria-pressed="false">Configurador</button>
@@ -58,6 +58,7 @@
       <button type="button" class="btn primary" id="manual-new">+ Venta manual</button>
     </div>
     <form class="card buy-form" id="manual-form" hidden novalidate></form>
+    <div class="bulk-bar" id="orders-bulk" hidden></div>
     <div id="orders"></div>
   </section>
 
@@ -140,14 +141,26 @@
 
   <!-- PRODUCTOS -->
   <section id="tab-productos" hidden>
-    <div class="stats" id="inv-kpis"></div>
-    <div class="toolbar">
-      <div class="filters" id="prod-cats" aria-label="Categoría"></div>
-      <div class="filters" id="prod-filters" aria-label="Estado"></div>
-      <button type="button" class="btn ghost" id="export-stock">Descargar inventario por SKU (CSV)</button>
+    <div class="seg stk-mode" id="stk-mode" role="group" aria-label="Vista">
+      <button type="button" data-m="tienda" aria-pressed="true">🛒 Productos de la tienda</button>
+      <button type="button" data-m="analisis" aria-pressed="false">📊 Análisis de stock</button>
+      <button type="button" data-m="vendidos" aria-pressed="false">🏆 Modelos vendidos</button>
     </div>
-    <p class="hint" style="margin:-4px 0 12px">Los cambios se ven en la tienda al recargarla. El stock baja solo cuando se confirma un pago.</p>
-    <div id="products"></div>
+    <div id="stk-tienda">
+      <div class="stats" id="inv-kpis"></div>
+      <div class="toolbar">
+        <div class="filters" id="prod-cats" aria-label="Categoría"></div>
+        <div class="filters" id="prod-filters" aria-label="Estado"></div>
+        <button type="button" class="btn ghost" id="export-stock">Descargar inventario por SKU (CSV)</button>
+      </div>
+      <p class="hint" style="margin:-4px 0 12px">Lo que cambias aquí se ve en la tienda al recargarla. El stock baja solo cuando se confirma un pago. Toca una foto para ver todas.</p>
+      <div id="products"></div>
+    </div>
+    <div id="stk-analisis" hidden>
+      <div class="an-filters" id="an-filters"></div>
+      <div class="stats" id="an-kpis"></div>
+      <div id="an-list"></div>
+    </div>
   </section>
 
   <!-- VENTAS -->
@@ -277,7 +290,7 @@
   <button type="button" data-tab="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span>Pedidos</span><i class="mbadge" id="mnav-alert" hidden></i></button>
   <button type="button" data-tab="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ventas</span></button>
   <button type="button" class="mnav-new" id="mnav-new" aria-label="Nueva venta manual"><b>+</b><span>Venta</span></button>
-  <button type="button" data-tab="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span>Productos</span></button>
+  <button type="button" data-tab="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span>Stock</span></button>
   <button type="button" id="mnav-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button>
 </nav>
 <div class="msheet" id="msheet" hidden>
@@ -302,5 +315,14 @@
 <script src="../assets/js/firebase-config.js"></script>
 <script src="../assets/js/core.js"></script>
 <script type="module" src="admin.js"></script>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Fotos del producto">
+  <div class="lb-in">
+    <div class="lb-head"><b id="lb-title"></b><button type="button" class="lb-x" id="lb-x" aria-label="Cerrar">✕</button></div>
+    <div class="lb-main"><button type="button" class="lb-nav" data-lb="-1" aria-label="Anterior">‹</button><img id="lb-img" alt=""><button type="button" class="lb-nav" data-lb="1" aria-label="Siguiente">›</button></div>
+    <div class="lb-colors" id="lb-colors"></div>
+    <div class="lb-thumbs" id="lb-thumbs"></div>
+    <a id="lb-ficha" target="_blank" rel="noopener">Ver ficha en la tienda ↗</a>
+  </div>
+</div>
 </body>
 </html>

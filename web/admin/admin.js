@@ -137,6 +137,7 @@ onAuthStateChanged(auth, async (user) => {
     onSnapshot(query(collection(db, 'pedidos'), orderBy('createdAt', 'desc'), limit(2000)), (s) => {
       orders = s.docs.map((d) => ({ ...d.data(), id: d.id }));
       renderOrders();
+      renderAnalysis();
       renderContacts();
       renderClientes();
       renderSales();
@@ -181,7 +182,7 @@ $('tabs').addEventListener('click', (e) => {
 });
 
 // ---------- Celular / app del iPhone: barra inferior, botón "+" (venta manual) y panel "Más" ----------
-const TAB_TITLES = { pedidos: 'Pedidos', ventas: 'Ventas', utilidades: 'Utilidades', clientes: 'Clientes', cliente: 'Conversión', contactos: 'Contactos', productos: 'Productos y stock', compras: 'Compras', descuentos: 'Descuentos', configurador: 'Configurador', ajustes: 'Ajustes' };
+const TAB_TITLES = { pedidos: 'Pedidos', ventas: 'Ventas', utilidades: 'Utilidades', clientes: 'Clientes', cliente: 'Conversión', contactos: 'Contactos', productos: 'Stock', compras: 'Compras', descuentos: 'Descuentos', configurador: 'Configurador', ajustes: 'Ajustes' };
 function syncMobileNav(name) {
   const inNav = ['pedidos', 'ventas', 'productos'].includes(name);
   document.querySelectorAll('#mnav button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
@@ -300,6 +301,7 @@ function orderCard(o) {
     : `<p>${esc(ship.address)}<br>${esc(ship.comuna)}, ${esc(ship.region)}</p>`;
   return `<article class="card order ${dd && dd.cls !== 'green' ? 'due-' + dd.cls : ''}" id="o-${esc(o.id)}" data-id="${esc(o.id)}">
     <div class="order-head">
+      ${o.status === 'cancelado' ? `<label class="o-selwrap" title="Seleccionar para eliminar"><input type="checkbox" class="o-sel" data-sel="${esc(o.id)}"${selCancel.has(o.id) ? ' checked' : ''} aria-label="Seleccionar ${esc(o.id)}"></label>` : ''}
       <span class="id">${esc(o.id)}</span>
       ${o.muestra ? '<span class="pill gray">Muestra · a precio costo</span>' : o.source === 'manual' ? `<span class="pill gray">Venta manual · ${esc(PAY_METHODS[o.paymentMethod] || o.paymentMethod || '')}</span>` : ''}
       <span class="date">Creado ${fmtDate(o.createdDate)}${o.paidDate ? ' · pagado ' + fmtDate(o.paidDate) : ''}</span>
@@ -417,10 +419,56 @@ function renderOrders() {
   if (q) list = list.filter((o) => [o.id, o.customer && o.customer.name, o.customer && o.customer.email, o.shipping && o.shipping.comuna, o.shipping && o.shipping.region].join(' ').toLowerCase().includes(q));
   // Por entregar: primero lo que vence antes
   if (orderFilter === 'abiertos') list.sort((a, b) => (a.promisedDate || '9999').localeCompare(b.promisedDate || '9999'));
-  const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#orders textarea, #orders input');
+  lastOrderList = list;
+  renderBulk();
+  const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#orders textarea, #orders input:not(.o-sel)');
   if (focused) return; // no borrar lo que se está escribiendo
   $('orders').innerHTML = list.length ? list.map(orderCard).join('') : `<p class="empty">No hay pedidos ${orderFilter === 'todos' ? 'todavía' : 'en esta lista'}.</p>`;
 }
+
+// Pedidos cancelados: marcar de a uno o todos y eliminarlos (no cambia el stock: al cancelar ya se decidió si volvía)
+const selCancel = new Set();
+let lastOrderList = [];
+function renderBulk() {
+  const bar = $('orders-bulk');
+  const canc = lastOrderList.filter((o) => o.status === 'cancelado');
+  const vivos = new Set(orders.filter((o) => o.status === 'cancelado').map((o) => o.id));
+  [...selCancel].forEach((id) => { if (!vivos.has(id)) selCancel.delete(id); });
+  bar.hidden = !canc.length && !selCancel.size;
+  if (bar.hidden) return;
+  const all = canc.length && canc.every((o) => selCancel.has(o.id));
+  bar.innerHTML = `<span>🗑 <b>${plural(canc.length, 'pedido cancelado', 'pedidos cancelados')}</b> en esta lista${selCancel.size ? ` · <b>${selCancel.size}</b> seleccionado${selCancel.size > 1 ? 's' : ''}` : ''}</span>
+    ${canc.length ? `<button type="button" class="btn ghost small" data-bulk="${all ? 'none' : 'all'}">${all ? 'Quitar selección' : 'Seleccionar todos los cancelados'}</button>` : ''}
+    <button type="button" class="btn danger small" data-bulk="delete"${selCancel.size ? '' : ' disabled'}>Eliminar seleccionados${selCancel.size ? ' (' + selCancel.size + ')' : ''}</button>`;
+}
+$('orders').addEventListener('change', (e) => {
+  const c = e.target.closest('.o-sel');
+  if (!c) return;
+  if (c.checked) selCancel.add(c.dataset.sel); else selCancel.delete(c.dataset.sel);
+  c.closest('.order').classList.toggle('sel', c.checked);
+  renderBulk();
+});
+$('orders-bulk').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-bulk]');
+  if (!b) return;
+  const canc = lastOrderList.filter((o) => o.status === 'cancelado');
+  if (b.dataset.bulk === 'all') { canc.forEach((o) => selCancel.add(o.id)); renderOrders(); return; }
+  if (b.dataset.bulk === 'none') { canc.forEach((o) => selCancel.delete(o.id)); renderOrders(); return; }
+  // solo se borran pedidos que siguen cancelados
+  const ids = [...selCancel].filter((id) => (orders.find((o) => o.id === id) || {}).status === 'cancelado');
+  if (!ids.length) return;
+  if (!confirm(`¿Eliminar ${plural(ids.length, 'pedido cancelado', 'pedidos cancelados')}?\n\n${ids.slice(0, 12).join('\n')}${ids.length > 12 ? '\n…' : ''}\n\nNo se puede deshacer. El stock no cambia.`)) return;
+  b.disabled = true;
+  try {
+    for (let k = 0; k < ids.length; k += 400) {
+      const batch = writeBatch(db);
+      ids.slice(k, k + 400).forEach((id) => batch.delete(doc(db, 'pedidos', id)));
+      await batch.commit();
+    }
+    ids.forEach((id) => selCancel.delete(id));
+    toast(`${plural(ids.length, 'pedido eliminado', 'pedidos eliminados')} ✓`);
+  } catch (err) { b.disabled = false; fail(err); }
+});
 
 $('order-filters').addEventListener('click', (e) => {
   const b = e.target.closest('[data-f]');
@@ -726,7 +774,7 @@ $('export').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 
-// ---------- Productos y stock ----------
+// ---------- Stock (productos de la tienda) ----------
 function thumbFor(p) {
   if (p.designs && p.designs.length) return `../assets/logos/${p.designs[0].id}-claro.svg`;
   const imgs = C.orderedImages(p);
@@ -758,7 +806,7 @@ function productCard(p) {
   const st = p.status;
   const total = C.totalStock(p);
   return `<article class="card product" data-id="${esc(p.id)}">
-    <img class="thumb" src="${esc(thumbFor(p))}" alt="" loading="lazy">
+    <button type="button" class="thumb-btn${p.designs ? ' dz' : ''}" data-gal="${esc(p.id)}" title="Ver todas las fotos"><img class="thumb" src="${esc(thumbFor(p))}" alt="" loading="lazy"><span>${p.designs ? p.designs.length + ' diseños' : 'Ver fotos'}</span></button>
     <div class="product-main">
       <div class="row">
         <label>Nombre<input data-f="name" value="${esc(p.name)}" maxlength="120"></label>
@@ -874,6 +922,7 @@ function renderProducts() {
     const el = box.querySelector(`[data-id="${CSS.escape(id)}"]`);
     if (el) el.replaceWith(keep[id]);
   });
+  renderAnalysis();
 }
 $('prod-filters').addEventListener('click', (e) => {
   const b = e.target.closest('[data-f]');
@@ -886,6 +935,231 @@ $('prod-cats').addEventListener('click', (e) => {
   if (!b) return;
   prodCat = b.dataset.cat;
   renderProducts();
+});
+
+// ---------- Stock: vistas "Análisis de stock" y "Modelos vendidos" + visor de fotos ----------
+// Análisis: una fila por modelo y color (o diseño del sticker) con lo que queda en cada talla, filtrable por
+// categoría, talla y color. Vendidos: lo que se vendió (pedidos pagados, tienda y manuales; sin muestras) en el período.
+const sizeRank = (z) => C_SIZE(z); // orden de tallas (SIZE_ORDER más abajo)
+const an = { mode: 'tienda', cat: 'todas', size: '', color: '', show: 'todo', sort: 'menos', q: '', period: '30d' };
+const AN_SHOW = { todo: 'Todo', con: 'Con stock', pocas: 'Quedan 1–2', agot: 'Agotado' };
+const AN_PERIODS = ['7d', '30d', 'mes', 'mesant', 'ano', 'todo'];
+
+function variantThumb(p, c) {
+  if (p.designs) return `../assets/logos/${c}.svg`;
+  let imgs = C.orderedImages(p, c === 'unico' ? '' : c);
+  if (!imgs.length && p.images) imgs = p.images;
+  const back = imgs.find((src) => /-espalda/.test(src));
+  return '../' + (back || imgs[0] || 'assets/logos/cl-shop.svg');
+}
+// Vendidas por producto|variante|talla en el período (unidades, plata, última venta)
+function soldIndex(from, to) {
+  const m = {};
+  orders.forEach((o) => {
+    if (!PAID.includes(o.status) || o.muestra || !o.paidDate || (from && o.paidDate < from) || (to && o.paidDate > to)) return;
+    (o.lines || []).forEach((l) => {
+      const k = [l.id, l.design || l.color || 'unico', fixText(l.size)].join('|');
+      const r = (m[k] = m[k] || { u: 0, rev: 0, last: '' });
+      r.u += Number(l.qty) || 0;
+      r.rev += Number(l.net != null ? l.net : l.total) || 0;
+      if (o.paidDate > r.last) r.last = o.paidDate;
+    });
+  });
+  return m;
+}
+function anRows(sold) {
+  const rows = [];
+  data.products.forEach((p) => {
+    if (p.cotizar) return;
+    if (an.cat !== 'todas' && p.type !== an.cat) return;
+    const variants = p.designs && p.designs.length ? p.designs.map((d) => d.id) : p.colors.length ? p.colors : ['unico'];
+    variants.forEach((c) => {
+      if (an.color && c !== an.color) return;
+      if (an.size && !p.sizes.includes(an.size)) return;
+      const dz = p.designs ? p.designs.find((d) => d.id === c) : null;
+      const label = dz ? dz.name : c === 'unico' ? '' : CFG.colors[c] || c;
+      if (an.q && !(p.name + ' ' + label).toLowerCase().includes(an.q)) return;
+      const sizes = p.sizes.map((z) => {
+        const s = sold[[p.id, c, z].join('|')] || { u: 0, rev: 0, last: '' };
+        return { z, n: p.stock ? C.stockOf(p, c === 'unico' ? '' : c, z) : null, sold: s.u, rev: s.rev, last: s.last };
+      });
+      const focus = an.size ? sizes.filter((s) => s.z === an.size) : sizes;
+      const sum = (f) => focus.reduce((t, s) => t + (s[f] || 0), 0);
+      rows.push({ p, c, label, sizes, ctrl: !!p.stock, n: p.stock ? sum('n') : null, sold: sum('sold'), rev: sum('rev'), last: focus.reduce((a, s) => (s.last > a ? s.last : a), '') });
+    });
+  });
+  return rows;
+}
+function anChips(id, opts, val, attr) {
+  $(id).innerHTML = opts.map(([k, l, n]) => `<button type="button" class="chip" data-${attr}="${esc(k)}" aria-pressed="${k === val}">${l}${n != null ? `<span>${n}</span>` : ''}</button>`).join('');
+}
+function renderAnalysis() {
+  const box = $('stk-analisis');
+  if (!box || box.hidden) return;
+  if (!$('an-cat')) {
+    $('an-filters').innerHTML = `<div class="an-row"><span class="an-l">Categoría</span><div class="filters" id="an-cat"></div></div>
+      <div class="an-row"><span class="an-l">Talla</span><div class="filters" id="an-size"></div></div>
+      <div class="an-row" id="an-color-row"><span class="an-l">Color</span><div class="filters" id="an-color"></div></div>
+      <div class="an-row" id="an-show-row"><span class="an-l">Mostrar</span><div class="filters" id="an-show"></div></div>
+      <div class="an-row"><span class="an-l" id="an-period-l">Vendidas en</span><div class="filters" id="an-period"></div></div>
+      <div class="an-row an-tools"><input type="search" id="an-q" placeholder="Buscar modelo o diseño…" aria-label="Buscar modelo">
+        <label>Ordenar <select id="an-sort"><option value="menos">Menos stock primero</option><option value="mas">Más stock primero</option><option value="vend">Más vendidos</option><option value="nombre">Nombre</option></select></label></div>`;
+  }
+  const vend = an.mode === 'vendidos';
+  const [from, to] = an.period === 'todo' ? ['', ''] : periodRange(an.period);
+  const sold = soldIndex(from, to);
+  const inCat = data.products.filter((p) => !p.cotizar && (an.cat === 'todas' || p.type === an.cat));
+  anChips('an-cat', [['todas', 'Todas'], ...Object.keys(CFG.categories).filter((k) => k !== 'neumaticos' && data.products.some((p) => p.type === k)).map((k) => [k, esc(CFG.categories[k])])], an.cat, 'acat');
+  const sizes = [...new Set(inCat.flatMap((p) => p.sizes))].sort((a, b) => sizeRank(a) - sizeRank(b));
+  if (an.size && !sizes.includes(an.size)) an.size = '';
+  anChips('an-size', [['', 'Todas'], ...sizes.map((z) => [z, esc(z)])], an.size, 'asize');
+  const colors = Object.keys(CFG.colors).filter((c) => inCat.some((p) => !p.designs && p.colors.includes(c)));
+  if (an.color && !colors.includes(an.color)) an.color = '';
+  $('an-color-row').hidden = !colors.length;
+  anChips('an-color', [['', 'Todos'], ...colors.map((c) => [c, esc(CFG.colors[c])])], an.color, 'acolor');
+  $('an-show-row').hidden = vend;
+  anChips('an-show', Object.entries(AN_SHOW), an.show, 'ashow');
+  $('an-period-l').textContent = vend ? 'Período' : 'Vendidas en';
+  anChips('an-period', AN_PERIODS.map((k) => [k, PERIODS[k]]), an.period, 'aper');
+  $('an-sort').value = vend && an.sort === 'menos' ? 'vend' : an.sort;
+
+  let rows = anRows(sold);
+  if (vend) rows = rows.filter((r) => r.sold > 0);
+  else {
+    rows = rows.filter((r) => r.ctrl);
+    if (an.show === 'con') rows = rows.filter((r) => r.n > 0);
+    if (an.show === 'pocas') rows = rows.filter((r) => (an.size ? r.n >= 1 && r.n <= 2 : r.sizes.some((s) => s.n >= 1 && s.n <= 2)));
+    if (an.show === 'agot') rows = rows.filter((r) => (an.size ? r.n === 0 : r.sizes.some((s) => s.n === 0)));
+  }
+  const sort = $('an-sort').value;
+  const byName = (a, b) => (a.p.name + a.label).localeCompare(b.p.name + b.label, 'es');
+  rows.sort(sort === 'mas' ? (a, b) => b.n - a.n || byName(a, b) : sort === 'vend' ? (a, b) => b.sold - a.sold || b.rev - a.rev || byName(a, b) : sort === 'nombre' ? byName : (a, b) => a.n - b.n || b.sold - a.sold || byName(a, b));
+
+  // KPIs
+  const per = an.period === 'todo' ? 'desde el inicio' : PERIODS[an.period].toLowerCase();
+  if (vend) {
+    const u = rows.reduce((t, r) => t + r.sold, 0), rev = rows.reduce((t, r) => t + r.rev, 0);
+    const bySize = {};
+    rows.forEach((r) => r.sizes.forEach((s) => { if (!an.size || s.z === an.size) bySize[s.z] = (bySize[s.z] || 0) + s.sold; }));
+    const tallas = Object.keys(bySize).filter((z) => bySize[z]).sort((a, b) => sizeRank(a) - sizeRank(b)).map((z) => `${esc(z)} ${bySize[z]}`).join(' · ');
+    $('an-kpis').innerHTML = `<div class="stat"><b>${u}</b><span>Unidades vendidas (${esc(per)})</span></div>
+      <div class="stat"><b>${money(rev)}</b><span>Vendido en esos modelos</span></div>
+      <div class="stat"><b>${rows.length}</b><span>Modelos/colores con ventas</span></div>
+      <div class="stat"><b class="an-sm">${tallas || '—'}</b><span>Unidades por talla</span></div>`;
+  } else {
+    const cells = rows.flatMap((r) => r.sizes.filter((s) => !an.size || s.z === an.size));
+    $('an-kpis').innerHTML = `<div class="stat"><b>${cells.reduce((t, s) => t + (s.n || 0), 0)}</b><span>Unidades${an.size ? ' talla ' + esc(an.size) : ''}${an.color ? ' en ' + esc(CFG.colors[an.color]).toLowerCase() : ''}</span></div>
+      <div class="stat"><b>${rows.length}</b><span>Modelos/colores en la lista</span></div>
+      <div class="stat"><b style="color:var(--amber,#c77700)">${cells.filter((s) => s.n >= 1 && s.n <= 2).length}</b><span>Tallas con 1–2 unidades</span></div>
+      <div class="stat"><b style="color:var(--red)">${cells.filter((s) => s.n === 0).length}</b><span>Tallas agotadas</span></div>`;
+  }
+
+  $('an-list').innerHTML = rows.length ? `<div class="an-list">${rows.map((r) => {
+    const cells = r.sizes.map((s) => {
+      const cls = vend ? (s.sold ? ' hit' : ' none') : s.n == null ? '' : s.n === 0 ? ' zero' : s.n <= 2 ? ' low' : '';
+      return `<div class="an-cell${cls}${an.size === s.z ? ' focus' : ''}${an.size && an.size !== s.z ? ' dim' : ''}"><span class="an-z">${esc(s.z)}</span>${vend
+        ? `<b>${s.sold || '·'}</b><small${s.n === 0 ? ' class="bad"' : ''}>${s.n == null ? 'sin control' : 'quedan ' + s.n}</small>`
+        : `<b>${s.n}</b><small>${s.sold ? 'vend. ' + s.sold : '&nbsp;'}</small>`}</div>`;
+    }).join('');
+    const tot = vend ? `<b>${r.sold}</b><small>vendidas${r.rev ? '<br>' + money(r.rev) : ''}${r.last ? '<br>última ' + fmtDate(r.last).slice(0, 5) : ''}</small>`
+      : `<b>${r.n}</b><small>${an.size ? 'en ' + esc(an.size) : 'en total'}${r.sold ? '<br>vend. ' + r.sold : ''}</small>`;
+    return `<div class="an-item">
+      <button type="button" class="an-pic${r.p.designs ? ' dz' : ''}" data-gal="${esc(r.p.id)}" data-gc="${esc(r.c)}" title="Ver fotos"><img src="${esc(variantThumb(r.p, r.c))}" alt="" loading="lazy"></button>
+      <div class="an-name"><b>${esc(r.p.name)}</b>${r.label ? `<span class="hint">${esc(r.label)}</span>` : ''}</div>
+      <div class="an-cells">${cells}</div>
+      <div class="an-tot">${tot}</div>
+    </div>`;
+  }).join('')}</div>
+  <p class="hint" style="margin-top:8px">${vend ? 'Cuenta pedidos pagados de la tienda y ventas manuales (sin muestras). Con un cambio de talla cuenta lo que se llevó.' : `Rojo = agotado · naranjo = quedan 1 o 2 · "vend." = vendidas ${esc(per)}. Toca la foto para ver todas las fotos del modelo.`}</p>`
+    : `<p class="empty">${vend ? 'No hay ventas con estos filtros en este período.' : 'No hay modelos con estos filtros.'}</p>`;
+}
+$('stk-mode').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-m]');
+  if (!b) return;
+  an.mode = b.dataset.m;
+  if (an.mode === 'vendidos' && an.sort === 'menos') an.sort = 'vend';
+  if (an.mode === 'analisis' && an.sort === 'vend') an.sort = 'menos';
+  $('stk-mode').querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  $('stk-tienda').hidden = an.mode !== 'tienda';
+  $('stk-analisis').hidden = an.mode === 'tienda';
+  renderAnalysis();
+});
+$('an-filters').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-acat], [data-asize], [data-acolor], [data-ashow], [data-aper]');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.acat != null) an.cat = d.acat;
+  if (d.asize != null) an.size = d.asize;
+  if (d.acolor != null) an.color = d.acolor;
+  if (d.ashow != null) an.show = d.ashow;
+  if (d.aper != null) an.period = d.aper;
+  renderAnalysis();
+});
+$('an-filters').addEventListener('input', (e) => { if (e.target.id === 'an-q') { an.q = e.target.value.trim().toLowerCase(); renderAnalysis(); } });
+$('an-filters').addEventListener('change', (e) => { if (e.target.id === 'an-sort') { an.sort = e.target.value; renderAnalysis(); } });
+
+// Visor de fotos: todas las fotos del modelo, por color; en el sticker el diseño elegido
+const lb = { p: null, c: '', i: 0, imgs: [] };
+function galImgs(p, c) {
+  if (p.designs) return [`assets/logos/${c}.svg`];
+  let imgs = C.orderedImages(p, c === 'unico' ? '' : c);
+  if (!imgs.length && p.images) imgs = p.images;
+  return imgs;
+}
+function openGallery(id, c) {
+  const p = productById(id);
+  if (!p) return;
+  lb.p = p;
+  lb.c = c || (p.designs ? p.designs[0].id : p.colors[0] || 'unico');
+  lb.i = 0;
+  drawGallery();
+  $('lightbox').hidden = false;
+  document.body.classList.add('lb-open');
+}
+function drawGallery() {
+  const p = lb.p;
+  lb.imgs = galImgs(p, lb.c);
+  if (lb.i >= lb.imgs.length) lb.i = 0;
+  const dz = p.designs ? p.designs.find((d) => d.id === lb.c) : null;
+  $('lb-title').textContent = p.name + (dz ? ' · ' + dz.name : lb.c !== 'unico' && CFG.colors[lb.c] ? ' · ' + CFG.colors[lb.c] : '');
+  $('lb-img').src = '../' + (lb.imgs[lb.i] || 'assets/logos/cl-shop.svg');
+  $('lb-img').classList.toggle('dz', !!p.designs);
+  $('lightbox').querySelectorAll('.lb-nav').forEach((b) => (b.hidden = lb.imgs.length < 2));
+  $('lb-colors').innerHTML = !p.designs && p.colors.length > 1 ? p.colors.map((c) => `<button type="button" class="chip" data-lbc="${c}" aria-pressed="${c === lb.c}">${esc(CFG.colors[c])}</button>`).join('') : '';
+  $('lb-thumbs').innerHTML = lb.imgs.length > 1 ? lb.imgs.map((src, i) => `<button type="button" data-lbi="${i}" aria-pressed="${i === lb.i}"><img src="../${esc(src)}" alt="" loading="lazy"></button>`).join('') : '';
+  $('lb-ficha').href = `../producto.html?id=${encodeURIComponent(p.id)}${p.designs ? '&d=' + encodeURIComponent(lb.c) : lb.c !== 'unico' ? '&color=' + encodeURIComponent(lb.c) : ''}`;
+}
+function closeGallery() { $('lightbox').hidden = true; document.body.classList.remove('lb-open'); }
+$('lightbox').addEventListener('click', (e) => {
+  if (e.target.id === 'lightbox' || e.target.closest('#lb-x')) return closeGallery();
+  const nav = e.target.closest('[data-lb]');
+  if (nav) { lb.i = (lb.i + Number(nav.dataset.lb) + lb.imgs.length) % lb.imgs.length; return drawGallery(); }
+  const t = e.target.closest('[data-lbi]');
+  if (t) { lb.i = Number(t.dataset.lbi); return drawGallery(); }
+  const c = e.target.closest('[data-lbc]');
+  if (c) { lb.c = c.dataset.lbc; lb.i = 0; return drawGallery(); }
+});
+document.addEventListener('keydown', (e) => {
+  if ($('lightbox').hidden) return;
+  if (e.key === 'Escape') closeGallery();
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && lb.imgs.length > 1) { lb.i = (lb.i + (e.key === 'ArrowRight' ? 1 : -1) + lb.imgs.length) % lb.imgs.length; drawGallery(); }
+});
+// deslizar con el dedo en el celular
+(() => {
+  let x0 = null;
+  $('lb-img').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('lb-img').addEventListener('touchend', (e) => {
+    if (x0 == null || lb.imgs.length < 2) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 40) { lb.i = (lb.i + (dx < 0 ? 1 : -1) + lb.imgs.length) % lb.imgs.length; drawGallery(); }
+  });
+})();
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-gal]');
+  if (!g) return;
+  e.preventDefault();
+  openGallery(g.dataset.gal, g.dataset.gc);
 });
 
 function markDirty(card, on) {
