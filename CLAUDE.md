@@ -122,6 +122,7 @@ Login con Google (correo admin). Al entrar muestra un círculo de carga (no el l
 | `evento` | Visitas de la tienda (§5). |
 | `guardarCarrito` | Guarda el carrito cuando el cliente escribe su correo (§12). |
 | `recordatorioCarritos` | Cada hora: correo para retomar la compra a los carritos sin pagar de hace 12 h (§12). |
+| `suscribir` | Popup de bienvenida: guarda el correo, crea `BIENVENIDA10` y manda el código (§13). |
 | `simularPago` | Solo para pruebas en emulador. |
 
 Firestore: `tienda/catalogo` (lectura pública, escritura admin), `pedidos/*`, `cupones/*`, `privado/*`, `compras/*`, `pushSubs/*`, `estadisticas/<YYYY-MM-DD>` (lectura admin; las escribe `evento`), `carritos/*` (lectura admin; los escribe `guardarCarrito`). Reglas en `firestore.rules`.
@@ -279,3 +280,14 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 - **Código de descuento**: hoy **sin código** (`CUPON_CARRITO = ''` en `functions/index.js`; TWHCV10 quedó desactivado, `apagadoAuto`). Si se vuelve a querer: `CUPON_CARRITO = 'TWHCV10'`, activarlo en Descuentos y redeploy. Con código, solo vale para el correo que recibió el recordatorio y una vez (`checkCuponCarrito`, en `validarCupon` y `crearPreferencia`; los cupones con `soloRecordatorio`).
 - **Panel → Contactos**: un contacto por correo (pedidos pagados + carritos); estado Compró / Carrito abandonado, ↺ Recuperado; detalle de cada transacción con SKU ("Pago no realizado · fue a Mercado Pago", "✓ Pagado"), estado del recordatorio y botón "No enviar"; KPIs, filtros, búsqueda, CSV. Sin contador en la pestaña (el dueño no lo quiere; los abandonados se ven en los KPIs).
 - **Pruebas en emuladores**: `probarRecordatorios` (solo existe en el emulador) corre el recordatorio a pedido y devuelve los correos; ahí un correo "desactivado" cuenta como enviado. Para el panel con `?emu-login` el usuario admin del emulador debe tener `emailVerified` (lo crea `functions/test/e2e.js`).
+
+---
+
+## 13. Popup de bienvenida: 10% en la primera compra (2026-12-16)
+
+- **Tienda** (`store.js` `popup()`, estilos "Popup de bienvenida" al final de `site.css`): sale en inicio, fichas y Nosotros a los 7 s (o al querer salir con el mouse en el PC); en el celular es una hoja desde abajo. Una vez por navegador: localStorage `twh-pop` = `cerrado` (vuelve a los 14 días), `suscrito` o `cliente` (nunca más; lo marca `gracias.html`). `?popup=1` lo muestra al tiro para probar. No sale a robots.
+- Al dejar el correo llama a la función **`suscribir`**: guarda `suscriptores/{correo}` (`createdMs`, `correoOk`…), crea si no existe el cupón **`BIENVENIDA10`** (`soloPrimeraCompra: true`, 10%) y manda **una vez** el correo `welcomeEmail` (`web/lib/email.js`) con el código. Responde el código y el popup lo muestra con botón Copiar; deja el correo y el código en localStorage (`twh-checkout`, `twh-bienvenida`).
+- **Carrito**: si el correo del formulario es el del popup, el código se aplica solo (`bienvenida()`); si cambian el correo, se vuelve a validar y se quita.
+- **Servidor** (`checkCuponBienvenida`, en `validarCupon` y `crearPreferencia`): solo vale con un correo suscrito y **sin compras pagadas** (también ventas manuales con ese correo). Un correo que ya compró no puede pedirlo (409).
+- **Panel**: Descuentos muestra BIENVENIDA10 (se puede cambiar el % o desactivar; desactivado, el popup responde "no está activa" — si se quiere apagar del todo, sacar `popup` de `store.js`). Contactos: filtro "📧 Suscritos al 10%", KPI suscritos · los que lo usaron, estado "Suscrito · aún no compra". Reglas: `suscriptores/*` solo admin.
+- `privacidad.html` explica la lista. Prueba completa: `pop-test.js` en el scratchpad de la sesión del 2026-12-16.

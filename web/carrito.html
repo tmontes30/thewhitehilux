@@ -177,7 +177,7 @@
 
   // ---------- Código de descuento (lo valida el servidor) ----------
   function couponErr(msg) { $('coupon-err').textContent = msg; $('coupon-err').hidden = !msg; }
-  function applyCoupon(code, silent) {
+  function applyCoupon(code, silent, quiet) {
     code = String(code || '').trim();
     couponErr('');
     if (!code) return couponErr('Escribe un código.');
@@ -195,7 +195,7 @@
       .catch(function (err) {
         coupon = null;
         try { localStorage.removeItem(COUPON); } catch (e) {}
-        couponErr((silent ? 'Se quitó el código: ' : '') + err.message);
+        if (!quiet) couponErr((silent ? 'Se quitó el código: ' : '') + err.message);
       })
       .then(function () { btn.disabled = false; render(); });
   }
@@ -251,7 +251,16 @@
     }, now ? 0 : 800);
   }
   ['email', 'name', 'phone'].forEach(function (f) { $(f).addEventListener('blur', function () { saveCart(true); }); });
-  $('email').addEventListener('change', function () { saveCart(true); });
+  $('email').addEventListener('change', function () { saveCart(true); bienvenida(); });
+  // Código de bienvenida (popup): se aplica solo cuando el correo del carrito es el mismo con el que lo pidió;
+  // si cambian el correo y ya no corresponde, se vuelve a validar (y se quita si no vale).
+  function bienvenida() {
+    var b = null; try { b = JSON.parse(localStorage.getItem('twh-bienvenida') || 'null'); } catch (e) {}
+    if (!b || !b.code || !TWH.Cart.items().length) return;
+    var mail = $('email').value.trim().toLowerCase();
+    if (coupon && coupon.code === b.code) { if (mail !== b.email) applyCoupon(b.code, true); return; }
+    if (!coupon && mail === b.email) applyCoupon(b.code, false, true);
+  }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveCart(true); });
 
   // Link del correo de recordatorio: carrito.html?recuperar=<líneas>&correo=<correo> (y &cupon= si el recordatorio lleva código)
@@ -335,6 +344,7 @@
     render();
     var saved = recoverCoupon; if (!saved) try { saved = localStorage.getItem(COUPON); } catch (e) {}
     if (saved && TWH.Cart.items().length) applyCoupon(saved, !recoverCoupon);
+    else bienvenida();
     saveCart(true);
   }).catch(function () { showErr('No pudimos cargar la tienda. Recarga la página.'); });
 })();

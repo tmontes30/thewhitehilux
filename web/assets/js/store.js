@@ -298,8 +298,101 @@
   var cartAdd = Cart.add;
   Cart.add = function (line) { cartAdd(line); track('cart', line.id); paso('carrito'); };
 
+  // ---------- Popup de bienvenida: 10% en la primera compra a cambio del correo ----------
+  // Sale una vez por navegador (si lo cierran, vuelve a los 14 días; nunca si ya se suscribió o compró). Solo en inicio,
+  // fichas y Nosotros, a los 7 s (o al querer salir con el mouse en el PC). ?popup=1 lo muestra al tiro (para probar).
+  // El código lo entrega y lo valida la función "suscribir"; en el carrito se aplica solo con ese mismo correo.
+  var POP = 'twh-pop', BIEN = 'twh-bienvenida';
+  function popEstado() { try { return JSON.parse(ls(POP) || 'null'); } catch (e) { return null; } }
+  function popDebeSalir() {
+    if (/[?&]popup=1/.test(location.search)) return true;
+    var f = location.pathname.split('/').pop();
+    if (f && !/^(index|producto|nosotros)(\.html)?$/.test(f)) return false;
+    if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)) return false;
+    var e = popEstado();
+    if (!e) return true;
+    if (e.st === 'cerrado') return Date.now() - (e.t || 0) > 14 * 864e5;
+    return false;
+  }
+  function popup() {
+    if (!popDebeSalir() || document.getElementById('twh-pop')) return;
+    var shown = false;
+    function show() {
+      if (shown || document.getElementById('twh-pop')) return;
+      if (document.querySelector('.lightbox:not([hidden]), dialog[open]')) return;
+      shown = true;
+      var d = document.createElement('div');
+      d.id = 'twh-pop'; d.className = 'pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pop-t');
+      d.innerHTML = '<div class="pop-in"><button type="button" class="pop-x" aria-label="Cerrar" data-track="Popup · cerrar">✕</button>' +
+        '<div class="pop-top"><img src="assets/logos/logo-oficial.svg" alt="The White Hilux"><div class="pop-stripes"><i></i><i></i><i></i></div></div>' +
+        '<div class="pop-body" id="pop-form-box"><p class="pop-kick">Bienvenido al club</p><h2 id="pop-t"><b>10% OFF</b><span>en tu primera compra</span></h2>' +
+        '<p class="pop-txt">Déjanos tu correo y te damos tu código al tiro.</p>' +
+        '<form class="pop-form" novalidate><input type="email" id="pop-mail" autocomplete="email" inputmode="email" placeholder="tu@correo.com" aria-label="Tu correo" required>' +
+        '<button type="submit" class="btn" data-track="Popup · quiero mi 10%">Quiero mi 10%</button></form>' +
+        '<p class="pop-err" id="pop-err" hidden></p>' +
+        '<button type="button" class="pop-no" data-track="Popup · no gracias">No, gracias</button>' +
+        '<p class="pop-legal">Válido para la primera compra con ese correo. Te podemos escribir con novedades de TWH; ver <a href="privacidad.html">privacidad</a>.</p></div></div>';
+      document.body.appendChild(d);
+      document.documentElement.classList.add('pop-open');
+      setTimeout(function () { d.classList.add('on'); }, 10);
+      var mail = d.querySelector('#pop-mail');
+      if (!matchMedia('(max-width: 700px)').matches) mail.focus();
+      function close(st) {
+        if (st) ls(POP, JSON.stringify({ st: st, t: Date.now() }));
+        d.classList.remove('on');
+        document.documentElement.classList.remove('pop-open');
+        document.removeEventListener('keydown', onKey);
+        setTimeout(function () { d.remove(); }, 250);
+      }
+      function onKey(e) { if (e.key === 'Escape') close(popEstado() && popEstado().st === 'suscrito' ? '' : 'cerrado'); }
+      document.addEventListener('keydown', onKey);
+      d.addEventListener('click', function (e) {
+        if (e.target === d || e.target.closest('.pop-x') || e.target.closest('.pop-no') || e.target.closest('.pop-go')) {
+          var sus = popEstado() && popEstado().st === 'suscrito';
+          close(sus ? '' : 'cerrado');
+        }
+        var cp = e.target.closest('.pop-copy');
+        if (cp) {
+          var code = cp.getAttribute('data-code');
+          (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { cp.textContent = '¡Copiado!'; }, function () { cp.textContent = code; });
+        }
+      });
+      d.querySelector('form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = mail.value.trim().toLowerCase(), err = d.querySelector('#pop-err'), btn = d.querySelector('.pop-form .btn');
+        err.hidden = true;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Revisa tu correo: no parece válido.'; err.hidden = false; return; }
+        if (location.protocol === 'file:') { err.textContent = 'Esto funciona en la tienda publicada.'; err.hidden = false; return; }
+        btn.disabled = true; btn.textContent = 'Un momento…';
+        fetch(window.TWH_FIREBASE.apiBase + '/suscribir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, fuente: 'popup' }) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              if (res.status === 409) ls(POP, JSON.stringify({ st: 'cliente', t: Date.now() }));
+              throw new Error(res.j.error || 'No pudimos guardar tu correo. Intenta de nuevo.');
+            }
+            ls(POP, JSON.stringify({ st: 'suscrito', t: Date.now() }));
+            ls(BIEN, JSON.stringify({ email: email, code: res.j.code }));
+            // deja el correo listo en el carrito
+            try { var dr = JSON.parse(localStorage.getItem('twh-checkout') || '{}'); if (!dr.email) { dr.email = email; localStorage.setItem('twh-checkout', JSON.stringify(dr)); } } catch (e2) {}
+            track('click', 'Popup · suscrito');
+            d.querySelector('#pop-form-box').innerHTML = '<p class="pop-kick">¡Listo!</p><h2 id="pop-t"><b>' + esc(res.j.label || '10%') + ' OFF</b><span>tu código es</span></h2>' +
+              '<p class="pop-code"><b>' + esc(res.j.code) + '</b><button type="button" class="pop-copy" data-code="' + esc(res.j.code) + '">Copiar</button></p>' +
+              '<p class="pop-txt">Úsalo en el carrito con <b>' + esc(email) + '</b>. ' + (Cart.count() ? 'Ya lo dejamos listo para aplicarse.' : 'Te lo mandamos también a tu correo.') + '</p>' +
+              '<button type="button" class="btn pop-go">Seguir comprando</button>';
+          })
+          .catch(function (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Quiero mi 10%'; });
+      });
+    }
+    if (/[?&]popup=1/.test(location.search)) return show();
+    setTimeout(show, 7000);
+    document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY < 8 && Date.now() - t0 > 2500) show(); });
+  }
+  var t0 = Date.now();
+
   document.addEventListener('DOMContentLoaded', renderChrome);
   document.addEventListener('DOMContentLoaded', iniciarVisitas);
+  document.addEventListener('DOMContentLoaded', popup);
 
   window.TWH = { core: window.TWHCore, loadData: loadData, Cart: Cart, money: money, esc: esc, picture: picture, pictureCount: pictureCount, updateBadge: updateBadge, ICON: ICON, WA_ICON: WA_ICON, priceHtml: priceHtml, track: track, paso: paso };
 })();

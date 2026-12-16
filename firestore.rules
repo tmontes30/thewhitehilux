@@ -50,6 +50,11 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Suscritos al 10% de bienvenida (popup de la tienda). Los escribe la función "suscribir"; solo el admin los ve
+    match /suscriptores/{id} {
+      allow read, update, delete: if isAdmin();
+    }
+
     // Clientes (datos editados a mano en el panel): solo el admin
     match /clientes/{id} {
       allow read, write: if isAdmin();

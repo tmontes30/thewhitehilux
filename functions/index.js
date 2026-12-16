@@ -23,7 +23,7 @@ const webpush = require('web-push');
 const base = require('./shared/catalog.js');
 const core = require('./shared/core.js');
 const { buildOrder, priceCart, couponCode, newOrderId, toMercadoPagoItems, OrderError } = require('./shared/order.js');
-const { orderHtml, statusEmail, cartReminderEmail, sendEmail } = require('./shared/email.js');
+const { orderHtml, statusEmail, cartReminderEmail, welcomeEmail, sendEmail } = require('./shared/email.js');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -205,6 +205,76 @@ async function checkCuponCarrito(code, coupon, email) {
   }
 }
 
+// ---------- Bienvenida: 10% en la primera compra a quien deja su correo en el popup de la tienda ----------
+// suscribir (POST { email }) guarda suscriptores/{correo}, le manda el código por correo (una vez) y lo devuelve para
+// mostrarlo en el popup. El código CUPON_BIENVENIDA (soloPrimeraCompra) solo vale con un correo suscrito y que no tenga
+// compras pagadas (checkCuponBienvenida). El dueño puede cambiar el % o desactivarlo en el panel → Descuentos.
+const SUBS = db.collection('suscriptores');
+const CUPON_BIENVENIDA = 'BIENVENIDA10';
+async function yaCompro(mail) {
+  const s = await ORDERS.where('customer.email', '==', mail).get();
+  return s.docs.some((d) => PAID.includes(d.data().status));
+}
+async function ensureCuponBienvenida() {
+  const ref = COUPONS.doc(CUPON_BIENVENIDA);
+  const s = await ref.get();
+  if (s.exists) {
+    if (!s.data().soloPrimeraCompra) await ref.set({ soloPrimeraCompra: true }, { merge: true });
+    return { ...s.data(), soloPrimeraCompra: true };
+  }
+  const c = {
+    code: CUPON_BIENVENIDA, name: 'Bienvenida: 10% en la primera compra (popup)', kind: 'percent', value: 10, scope: 'all', targets: [],
+    from: '', to: '', active: true, minSubtotal: 0, maxUses: 0, soloPrimeraCompra: true, createdAt: new Date().toISOString(),
+  };
+  await ref.set(c);
+  return c;
+}
+async function checkCuponBienvenida(code, coupon, email) {
+  if (!coupon || !coupon.soloPrimeraCompra) return;
+  const mail = String(email || '').trim().toLowerCase();
+  if (!okEmail(mail)) throw new OrderError('Escribe arriba el correo con el que pediste el código.');
+  const sub = await SUBS.doc(mail.replace(/\//g, '_')).get();
+  if (!sub.exists) throw new OrderError('Este código es para el correo que lo pidió en la tienda: escribe arriba ese mismo correo.');
+  if (await yaCompro(mail)) throw new OrderError('Este código es solo para la primera compra con ese correo.');
+}
+async function checkCuponEspecial(code, coupon, email) {
+  await checkCuponCarrito(code, coupon, email);
+  await checkCuponBienvenida(code, coupon, email);
+}
+
+exports.suscribir = onRequest(
+  { cors: [/thewhitehilux\.cavedevz\.com$/, /tmontes30\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/], memory: '256MiB', secrets: [RESEND_API_KEY] },
+  async (req, res) => {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
+    const body = (typeof req.body === 'string' ? safeJson(req.body) : req.body) || {};
+    const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+    if (!okEmail(email) || email.includes('/')) return res.status(400).json({ error: 'Revisa tu correo: no parece válido.' });
+    const coupon = await ensureCuponBienvenida();
+    if (coupon.active === false) return res.status(410).json({ error: 'La promoción de bienvenida no está activa en este momento.' });
+    if (await yaCompro(email)) return res.status(409).json({ error: 'Ese correo ya tiene compras en la tienda: el descuento es para la primera compra. ¡Gracias por volver!' });
+    const ref = SUBS.doc(email);
+    const prev = await ref.get();
+    await ref.set({
+      email, fuente: String(body.fuente || 'popup').slice(0, 30), updatedMs: Date.now(),
+      ...(prev.exists ? {} : { createdAt: FieldValue.serverTimestamp(), createdMs: Date.now() }),
+    }, { merge: true });
+    // correo con el código (una sola vez por correo)
+    if (!prev.exists || !prev.data().correoOk) {
+      let ok = false, nota = '';
+      try {
+        const m = welcomeEmail(CUPON_BIENVENIDA, coupon);
+        const r = await sendEmail({ to: email, subject: m.subject, html: m.html, from: RESEND_FROM.value(), replyTo: ORDER_EMAIL.value(), key: secret(RESEND_API_KEY) });
+        ok = !r.skipped || EMULATOR; nota = r.skipped ? 'correos desactivados' : '';
+      } catch (err) {
+        nota = String((err && err.message) || err).slice(0, 200);
+        logger.error('[bienvenida]', email, nota);
+      }
+      await ref.set({ correoOk: ok, correoMs: Date.now(), correoNota: nota }, { merge: true });
+    }
+    return res.json({ ok: true, code: CUPON_BIENVENIDA, label: coupon.kind === 'amount' ? '$' + Number(coupon.value).toLocaleString('es-CL') : coupon.value + '%' });
+  }
+);
+
 // Con código: el cupón existe siempre (si lo borran en el panel se vuelve a crear; si lo desactivan, queda desactivado).
 // Sin código: TWHCV10 se desactiva una sola vez (apagadoAuto); si el dueño lo reactiva en Descuentos, se respeta.
 async function ensureCuponCarrito() {
@@ -300,7 +370,7 @@ exports.crearPreferencia = onRequest(
     let order;
     try {
       const { code, coupon } = await findCoupon(body && body.coupon);
-      await checkCuponCarrito(code, coupon, body && body.customer && body.customer.email);
+      await checkCuponEspecial(code, coupon, body && body.customer && body.customer.email);
       order = buildOrder(body, data.products, data.config, { couponCode: code, coupon, today: core.todayCL() });
     } catch (err) {
       if (err instanceof OrderError) return res.status(400).json({ error: err.message });
@@ -357,7 +427,7 @@ exports.validarCupon = onRequest(
       const { data } = await loadCatalog();
       const { code, coupon } = await findCoupon(body.coupon);
       if (!code) return res.status(400).json({ error: 'Escribe un código.' });
-      await checkCuponCarrito(code, coupon, body.email);
+      await checkCuponEspecial(code, coupon, body.email);
       const cart = priceCart(body.items, data.products, data.config, { couponCode: code, coupon, today: core.todayCL() });
       return res.json({ ok: true, code, label: cart.discount.label, amount: cart.discount.amount, subtotal: cart.subtotal });
     } catch (err) {

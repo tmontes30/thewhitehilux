@@ -152,4 +152,18 @@ function cartReminderEmail(cart, link, code) {
   return { subject, html };
 }
 
-module.exports = { orderHtml, alertHtml, statusEmail, cartReminderEmail, sendEmail, clp };
+// Bienvenida (popup de la tienda): el código de descuento para la primera compra
+function welcomeEmail(code, coupon) {
+  const pct = coupon && coupon.kind === 'amount' ? clp(coupon.value) : ((coupon && coupon.value) || 10) + '%';
+  const subject = `Tu ${pct} de descuento en The White Hilux 🛻`;
+  const html = frame(`
+    <h2 style="margin:0 0 8px">¡Bienvenido a The White Hilux!</h2>
+    <p style="margin:0">Gracias por sumarte. Este es tu código de <b>${esc(pct)} de descuento</b> para tu primera compra:</p>
+    <p style="margin:16px 0;text-align:center"><span style="display:inline-block;border:2px dashed #B3202A;border-radius:8px;padding:10px 18px;font-size:22px;font-weight:bold;letter-spacing:2px;color:#B3202A">${esc(code)}</span></p>
+    <p style="margin:0 0 6px">Escríbelo en el carrito, en <b>"¿Tienes un código de descuento?"</b>, usando <b>este mismo correo</b>.</p>
+    <p style="margin:20px 0 0;text-align:center"><a href="${SITE}/index.html?utm_source=bienvenida" style="background:#B3202A;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Ver la tienda</a></p>
+    <p style="margin:16px 0 0;color:#555;font-size:13px">Válido para la primera compra con este correo, sujeto a stock. ¿Dudas? Responde este correo o escríbenos por Instagram @the.whitehilux.</p>`);
+  return { subject, html };
+}
+
+module.exports = { orderHtml, alertHtml, statusEmail, cartReminderEmail, welcomeEmail, sendEmail, clp };

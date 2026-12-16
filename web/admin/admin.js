@@ -38,6 +38,7 @@ let orders = [];
 let coupons = [];
 let compras = [];
 let carts = [];
+let subs = []; // suscritos al 10% de bienvenida (popup de la tienda)
 let clientesDb = {}; // clientes/{id}: datos editados a mano (mandan sobre lo que viene en los pedidos)
 let ctFilter = 'todos';
 let orderFilter = 'abiertos';
@@ -147,6 +148,10 @@ onAuthStateChanged(auth, async (user) => {
       clientesDb = {};
       s.docs.forEach((d) => { clientesDb[d.id] = d.data(); });
       renderClientes();
+    }, fail),
+    onSnapshot(collection(db, 'suscriptores'), (s) => {
+      subs = s.docs.map((d) => ({ ...d.data(), id: d.id }));
+      renderContacts();
     }, fail),
     onSnapshot(query(collection(db, 'carritos'), orderBy('updatedMs', 'desc'), limit(3000)), (s) => {
       carts = s.docs.map((d) => ({ ...d.data(), id: d.id }));
@@ -1717,7 +1722,7 @@ function renderDiscounts() {
           <div class="big">${discBig(c)}</div>
           <div><span class="code">${esc(c.code)}</span> <span class="pill ${cls}">${st}</span>
             <div class="meta">${discBig(c)} ${discScope(c)}${c.minSubtotal ? ' · compra mínima ' + money(c.minSubtotal) : ''} · ${discDates(c)}</div>
-            <div class="meta">Usado <b>${plural(c.uses || 0, 'vez', 'veces')}</b>${c.maxUses ? ' de ' + c.maxUses : ''}${c.name ? ' · ' + esc(c.name) : ''}${c.soloRecordatorio ? ' · <b>solo para quienes recibieron el recordatorio de carrito (1 vez por correo)</b>' : ''}</div></div>
+            <div class="meta">Usado <b>${plural(c.uses || 0, 'vez', 'veces')}</b>${c.maxUses ? ' de ' + c.maxUses : ''}${c.name ? ' · ' + esc(c.name) : ''}${c.soloRecordatorio ? ' · <b>solo para quienes recibieron el recordatorio de carrito (1 vez por correo)</b>' : ''}${c.soloPrimeraCompra ? ' · <b>popup de bienvenida: solo el correo que lo pidió y en su primera compra</b>' : ''}</div></div>
           <div class="acts">
             <label class="switch"><input type="checkbox" data-act="toggle" ${c.active === false ? '' : 'checked'}> Activo</label>
             <button type="button" class="btn small" data-act="copy">Copiar código</button>
@@ -2953,11 +2958,19 @@ function contactList() {
     if (ms >= c.last || !c.name) { c.name = k.name || c.name; c.phone = k.phone || c.phone; }
     c.last = Math.max(c.last, ms);
   });
+  subs.forEach((u) => {
+    const c = get(u.email); if (!c) return;
+    const ms = u.createdMs || 0;
+    c.sub = ms || 1;
+    c.usoBienvenida = c.tx.some((t) => t.kind === 'compra' && t.code === 'BIENVENIDA10');
+    c.tx.push({ kind: 'sub', ms, sub: u, lines: [], total: 0 });
+    c.last = Math.max(c.last, ms);
+  });
   return [...map.values()].map((c) => {
     c.tx.sort((a, b) => b.ms - a.ms);
     const lastBuy = c.tx.find((t) => t.kind === 'compra');
     c.open = c.tx.filter((t) => t.kind === 'carrito' && (!lastBuy || t.ms > lastBuy.ms));
-    c.state = c.open.length ? 'abandonado' : 'compro';
+    c.state = c.open.length ? 'abandonado' : c.buys ? 'compro' : 'suscrito';
     return c;
   }).sort((a, b) => b.last - a.last);
 }
@@ -2967,6 +2980,7 @@ const CT_FILTERS = {
   abandonado: ['Carrito abandonado', (c) => c.state === 'abandonado'],
   recordado: ['Recordatorio enviado', (c) => !!c.reminded],
   recuperado: ['Recuperados', (c) => !!c.recuperado],
+  suscrito: ['📧 Suscritos al 10%', (c) => !!c.sub],
 };
 function reminderTxt(k) {
   if (k.recordatorioOk) return `<span class="pill amber">✉ Recordatorio enviado ${esc(fmtMs(k.recordatorioMs))}</span>`;
@@ -2975,6 +2989,10 @@ function reminderTxt(k) {
   return `<span class="pill gray">Recordatorio ${left ? 'en ~' + left + ' h' : 'en la próxima hora'}</span> <button type="button" class="linkbtn" data-ct-stop="${esc(k.id)}">No enviar</button>`;
 }
 function txHtml(t) {
+  if (t.kind === 'sub') {
+    const u = t.sub;
+    return `<div class="ct-tx"><div><span class="pill blue">📧 Pidió el 10% de bienvenida</span> · ${esc(fmtMs(t.ms))} · ${u.correoOk ? 'correo con el código enviado' : 'correo no enviado' + (u.correoNota ? ' (' + esc(u.correoNota) + ')' : '')}</div></div>`;
+  }
   const skus = t.lines.map((l) => `<div class="ct-line"><code>${esc(skuOfLine(l) || '—')}</code> ${esc(lineTxt(l))}</div>`).join('');
   if (t.kind === 'compra') {
     return `<div class="ct-tx"><div><span class="pill green">✓ Pagado</span> <b>${money(t.total)}</b> · ${esc(fmtMs(t.ms))} · <a href="#pedidos" data-ct-order="${esc(t.id)}">${esc(t.id)}</a>${t.code ? ' · código ' + esc(t.code) : ''}${t.manual ? ' · venta manual' : ''}</div>${skus}</div>`;
@@ -2995,15 +3013,17 @@ function renderContacts() {
     [abiertos.length, 'Con carrito abandonado'],
     [list.filter((c) => c.reminded).length, 'Recordatorios enviados'],
     [`${list.filter((c) => c.recuperado).length} · ${money(recVentas.reduce((s, o) => s + orderAmount(o), 0))}`, 'Recuperados · vendido tras el recordatorio'],
+    [`${list.filter((c) => c.sub).length} · ${list.filter((c) => c.usoBienvenida).length} compraron`, '📧 Suscritos al 10% (popup) · lo usaron'],
   ].map(([b, t]) => `<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
   $('ct-filters').innerHTML = Object.keys(CT_FILTERS)
     .map((k) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === ctFilter}">${CT_FILTERS[k][0]}<span>${list.filter(CT_FILTERS[k][1]).length}</span></button>`).join('');
   const q = $('ct-search').value.trim().toLowerCase();
   const rows = list.filter(CT_FILTERS[ctFilter][1]).filter((c) => !q || [c.email, c.name, c.phone, ...c.tx.flatMap((t) => t.lines.map((l) => (skuOfLine(l) || '') + ' ' + l.name))].join(' ').toLowerCase().includes(q));
   $('ct-table').innerHTML = `<thead><tr><th>Contacto</th><th>Estado</th><th>Detalle (SKU)</th></tr></thead><tbody>${rows.map((c) => {
-    const estado = c.state === 'abandonado'
+    const estado = (c.state === 'abandonado'
       ? `<span class="pill red">Carrito abandonado</span>${c.buys ? `<br><small class="hint">Ya compró ${c.buys} ${c.buys === 1 ? 'vez' : 'veces'}</small>` : ''}`
-      : `<span class="pill green">Compró${c.buys > 1 ? ' ×' + c.buys : ''}</span>`;
+      : c.state === 'suscrito' ? '<span class="pill blue">📧 Suscrito · aún no compra</span>'
+      : `<span class="pill green">Compró${c.buys > 1 ? ' ×' + c.buys : ''}</span>`) + (c.usoBienvenida ? '<br><small class="hint">Usó el 10% de bienvenida</small>' : '');
     const rec = c.recuperado ? '<br><span class="pill amber ct-rec">↺ Recuperado</span>' : '';
     const tx = c.tx.slice(0, 3).map(txHtml).join('') + (c.tx.length > 3 ? `<small class="hint">+ ${c.tx.length - 3} más (en el CSV)</small>` : '');
     const phone = c.phone ? `<br><a href="https://wa.me/${esc(c.phone.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(c.phone)}</a>` : '';
@@ -3028,7 +3048,7 @@ $('ct-table').addEventListener('click', async (e) => {
 $('ct-export').addEventListener('click', () => {
   const rows = [];
   contactList().forEach((c) => c.tx.forEach((t) => rows.push([
-    c.email, c.name, c.phone, t.kind === 'compra' ? 'Pagado' : (t.cart.status === 'en_pago' ? 'Pago no realizado (fue a Mercado Pago)' : 'Pago no realizado'),
+    c.email, c.name, c.phone, t.kind === 'compra' ? 'Pagado' : t.kind === 'sub' ? 'Suscrito al 10% (popup)' : (t.cart.status === 'en_pago' ? 'Pago no realizado (fue a Mercado Pago)' : 'Pago no realizado'),
     fmtMs(t.ms), t.id || '', t.lines.map((l) => skuOfLine(l)).join(' | '), t.lines.map(lineTxt).join(' | '), Math.round(t.total),
     t.kind === 'carrito' ? (t.cart.recordatorioOk ? 'Enviado ' + fmtMs(t.cart.recordatorioMs) : t.cart.recordatorio ? 'No' : 'Pendiente') : '',
     c.recuperado ? 'Sí' : '',

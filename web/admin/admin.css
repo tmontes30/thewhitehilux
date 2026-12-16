@@ -106,6 +106,7 @@ label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(-
 .pill.amber { background: var(--amber-soft); color: var(--amber); }
 .pill.red { background: var(--red-soft); color: var(--red); }
 .pill.gray { background: #EEEEEA; color: var(--muted); }
+.pill.blue { background: var(--blue-soft); color: var(--blue); }
 .promise { display: grid; gap: 6px; }
 .promise input { width: auto; padding: 5px 8px; font-size: 13px; }
 .order-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 10px; }
