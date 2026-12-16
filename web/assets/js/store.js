@@ -300,7 +300,7 @@
 
   // ---------- Popup de bienvenida: 10% en la primera compra a cambio del correo ----------
   // Sale una vez por navegador (si lo cierran, vuelve a los 14 días; nunca si ya se suscribió o compró). Solo en inicio,
-  // fichas y Nosotros, a los 7 s (o al querer salir con el mouse en el PC). ?popup=1 lo muestra al tiro (para probar).
+  // fichas y Nosotros, a los 5 s (o al querer salir con el mouse en el PC). ?popup=1 lo muestra al tiro (para probar).
   // El código lo entrega y lo valida la función "suscribir"; en el carrito se aplica solo con ese mismo correo.
   var POP = 'twh-pop', BIEN = 'twh-bienvenida';
   function popEstado() { try { return JSON.parse(ls(POP) || 'null'); } catch (e) { return null; } }
@@ -385,7 +385,7 @@
       });
     }
     if (/[?&]popup=1/.test(location.search)) return show();
-    setTimeout(show, 7000);
+    setTimeout(show, 5000);
     document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY < 8 && Date.now() - t0 > 2500) show(); });
   }
   var t0 = Date.now();
