@@ -159,6 +159,15 @@ onAuthStateChanged(auth, async (user) => {
     }, fail),
     onSnapshot(collection(db, 'cupones'), (s) => {
       coupons = s.docs.map((d) => ({ ...d.data(), code: d.id }));
+      // El código del popup de bienvenida (10% primera compra) existe siempre, para verlo y editarlo en Descuentos.
+      // Igual que la función "suscribir": si no está, se crea con los mismos datos.
+      if (!coupons.some((c) => c.code === 'BIENVENIDA10') && !renderDiscounts.creandoBienvenida) {
+        renderDiscounts.creandoBienvenida = true;
+        setDoc(doc(db, 'cupones', 'BIENVENIDA10'), {
+          code: 'BIENVENIDA10', name: 'Bienvenida: 10% en la primera compra (popup)', kind: 'percent', value: 10, scope: 'all', targets: [],
+          from: '', to: '', active: true, minSubtotal: 0, maxUses: 0, soloPrimeraCompra: true, createdAt: new Date().toISOString(),
+        }, { merge: true }).catch(fail);
+      }
       renderDiscounts();
     }, fail)
   );
