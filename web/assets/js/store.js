@@ -326,7 +326,7 @@
       d.innerHTML = '<div class="pop-in"><button type="button" class="pop-x" aria-label="Cerrar" data-track="Popup · cerrar">✕</button>' +
         '<div class="pop-top"><img src="assets/logos/logo-oficial.svg" alt="The White Hilux"><div class="pop-stripes"><i></i><i></i><i></i></div></div>' +
         '<div class="pop-body" id="pop-form-box"><p class="pop-kick">Bienvenido al club</p><h2 id="pop-t"><b>10% OFF</b><span>en tu primera compra</span></h2>' +
-        '<p class="pop-txt">Déjanos tu correo y te damos tu código al tiro.</p>' +
+        '<p class="pop-txt">Déjanos tu correo y recibe tu código de descuento.</p>' +
         '<form class="pop-form" novalidate><input type="email" id="pop-mail" autocomplete="email" inputmode="email" placeholder="tu@correo.com" aria-label="Tu correo" required>' +
         '<button type="submit" class="btn" data-track="Popup · quiero mi 10%">Quiero mi 10%</button></form>' +
         '<p class="pop-err" id="pop-err" hidden></p>' +
