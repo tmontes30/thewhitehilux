@@ -19,6 +19,7 @@
 
 <div id="site-footer"></div>
 <script src="data/catalog.js"></script>
+<script src="data/lifestyle.js"></script>
 <script src="assets/js/firebase-config.js"></script>
 <script src="assets/js/core.js"></script>
 <script src="assets/js/mockups.js"></script>
@@ -52,7 +53,8 @@
     var mdesc = document.querySelector('meta[name="description"]'); if (mdesc) mdesc.setAttribute('content', seoDesc.slice(0, 160));
     var canon = document.querySelector('link[rel="canonical"]'); if (canon) canon.setAttribute('href', SITE + 'producto.html?id=' + encodeURIComponent(p.id));
     (function () {
-      var imgs = (p.imagesByColor ? [].concat.apply([], Object.keys(p.imagesByColor).map(function (c) { return p.imagesByColor[c]; })) : (p.images || [])).slice(0, 6);
+      var imgs = (p.imagesByColor ? [].concat.apply([], Object.keys(p.imagesByColor).map(function (c) { return p.imagesByColor[c]; })) : (p.images || [])).slice(0, 6)
+        .concat((window.TWH_LIFE || []).filter(function (f) { return f.p === p.id; }).slice(0, 4).map(function (f) { return 'assets/img/lifestyle/' + f.id + '.jpg'; }));
       var stockN = TWH.core.totalStock(p);
       var ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc || p.name, sku: p.sku || p.id,
         brand: { '@type': 'Brand', name: 'The White Hilux' }, category: d.config.categories[p.type],
@@ -141,7 +143,11 @@
         '</div>' +
       '</section>' +
       '<section class="section-card"><h2>Características principales</h2><table class="specs"><tbody>' +
-        p.features.map(function (f) { return '<tr><th>' + TWH.esc(f[0]) + '</th><td>' + TWH.esc(f[1]) + '</td></tr>'; }).join('') +
+        p.features.map(function (f) {
+          // si en las fotos también sale la modelo mujer, van los datos de los dos
+          var ella = f[0] === 'Modelo' && (window.TWH_LIFE || []).some(function (x) { return x.p === p.id && x.m; });
+          return '<tr><th>' + TWH.esc(f[0]) + '</th><td>' + (ella ? 'Hombre: ' + TWH.esc(f[1].charAt(0).toLowerCase() + f[1].slice(1)) + '<br>' + TWH.esc(TWH.MUJER) : TWH.esc(f[1])) + '</td></tr>';
+        }).join('') +
         (p.colors.length ? '<tr><th>Colores</th><td>' + p.colors.map(function (c) { return cfg.colors[c]; }).join(', ') + '</td></tr>' : '') +
         (p.sizes.length ? '<tr><th>Tallas</th><td>' + p.sizes.join(', ') + '</td></tr>' : '') +
       '</tbody></table>' +
@@ -163,7 +169,7 @@
       if (k === shownView) return;
       shownView = k;
       var mainEl = document.getElementById('main');
-      mainEl.innerHTML = TWH.picture(p, k, st.color) + (n > 1 ? '<span class="pic-count">' + (k + 1) + ' / ' + n + '</span>' : '');
+      mainEl.innerHTML = TWH.picture(p, k, st.color, true) + (n > 1 ? '<span class="pic-count">' + (k + 1) + ' / ' + n + '</span>' : '');
       // en el celular: deslizar la foto grande con el dedo pasa a la siguiente / anterior
       if (!mainEl._swipe) {
         mainEl._swipe = true;

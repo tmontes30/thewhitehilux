@@ -27,6 +27,8 @@ Marca de ropa lifestyle 4x4 / off road **The White Hilux (TWH)** (Instagram @the
 | `disenos/neumaticos/` | `preparar.py` (fotos de neumáticos). `todos-neumas.*` es privada. | Sí (script) |
 | `ideas/` | Referencias de otras marcas (Dirt Brothers, Troy Lee, Toke, Kaya Unite…). Solo **inspiración de estilo**. | **No** |
 | `Modelos foto/`, `fotos-originales/` | Fotos base de modelos y fotos propias con la Hilux. | **No** |
+| `editadas/` | Fotos lifestyle reales (2026-12), ordenadas en una carpeta por modelo. | **No** |
+| `disenos/lifestyle/` | `preparar.py`: elige y achica las fotos lifestyle de la tienda (§14). | Sí |
 | `Neumaticos/` | Fotos originales del proveedor de neumáticos. | **No** (`/Neumaticos/` en .gitignore) |
 | `pedido-proveedor/` | Pedidos generados para el proveedor (PDF, SVG, ZIP, `compra.json` con costos). | **No** |
 | `estrategia/` | Planificación de negocio y costos (`planificador.html`, `costos.js`, `exportar-excel.js`). Ver `estrategia/README.md`. | **No** |
@@ -43,7 +45,7 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 - Config en `catalog.js`: `whatsapp`, `email`, `freeShippingFrom` (40.000, solo RM), envío RM 3.990 / regiones 5.990 / retiro 0, `pickupPoints`, `colors`, `categories` (orden del menú y los accesos: polera, neumaticos, poleron, jockey, stickers), `regions`, `legal`.
 
 ### Páginas
-- `index.html`: portada (banner `web/assets/img/hilux/`, accesos por categoría) + listado.
+- `index.html`: portada (franja de fotos lifestyle, §14; accesos por categoría) + listado.
   - Con categoría o búsqueda aparecen **filtros rápidos de talla** (solo prendas con stock en esa talla; también Próximamente con stock cargado; tallas sin stock tachadas) y **color**; parámetros `talla`/`color` que la ficha usa para dejar marcada la talla y el color.
   - Sin filtro de color, las prendas con stock en otro color (ej. básicas en blanco) se muestran en ese color y se **reparten** entre las negras.
   - En el inicio los **neumáticos van al final** (la ropa es protagonista).
@@ -291,3 +293,16 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 - **Servidor** (`checkCuponBienvenida`, en `validarCupon` y `crearPreferencia`): solo vale con un correo suscrito y **sin compras pagadas** (también ventas manuales con ese correo). Un correo que ya compró no puede pedirlo (409).
 - **Panel**: si BIENVENIDA10 no existe, el panel lo crea al abrir (snapshot de `cupones`; si se borra, vuelve a aparecer: para apagarlo, desactivarlo). Descuentos muestra BIENVENIDA10 (se puede cambiar el % o desactivar; desactivado, el popup responde "no está activa" — si se quiere apagar del todo, sacar `popup` de `store.js`). Contactos: filtro "📧 Suscritos al 10%", KPI suscritos · los que lo usaron, estado "Suscrito · aún no compra". Reglas: `suscriptores/*` solo admin.
 - `privacidad.html` explica la lista. Prueba completa: `pop-test.js` en el scratchpad de la sesión del 2026-12-16.
+
+---
+
+## 14. Lifestyle (2026-12-20)
+
+- **38 fotos reales, 4 por modelo** (en las básicas, 2 negras y 2 blancas; la Básica White Hilux Script suma un acercamiento del logo por color, `RECORTE`; `BLANCO` corrige la luz de los primeros planos a la sombra). Se eligen en `disenos/lifestyle/preparar.py` (`ELEGIDAS` = carpeta de `editadas/` + id del producto + números por color; `PORTADA` = las de la franja del inicio, en orden). `python disenos/lifestyle/preparar.py` genera `web/assets/img/lifestyle/<n>.jpg` (1500 px) y `<n>-s.jpg` (760 px), sin datos de la cámara, y `web/data/lifestyle.js` (`TWH_LIFE`; no editar a mano). Van fuera de `catalog.js` para que el configurador no las borre y no haya que redeployar funciones.
+- El dueño pidió incluir fotos con el portalón TOYOTA y la patente a la vista: excepción a la regla de marca solo para estas fotos.
+- **Ficha y tarjetas**: `store.js` `lifeFor(p, color)` las suma después de las fotos de la prenda, solo en el color que corresponde (la ficha muestra todas; las tarjetas rotan 2 del color principal y 1 de los otros, y se descargan recién cuando les toca).
+- **Inicio**: la **portada** es la franja "TWH en terreno" (`#hero`, reemplaza la foto de la Hilux desde 2026-12-20): avanza sola, se arrastra con el dedo y se detiene al tocarla; no sale con filtros. Se dibuja con el catálogo base sin esperar a Firestore. Los accesos por categoría van en una línea (stickers solo en el menú). En "Toda la colección" se ven 8 productos (6 en el celular) y después el bloque **Ir a las poleras** (`#ir-poleras`), con "Seguir viendo todo" para abrir el resto. **`lifestyle.html`** (menú, pie y sitemap): galería con filtro por modelo (`?modelo=<id>`). Tocar una foto abre el visor con precio y "Ver polera". Código: `web/assets/js/lifestyle.js`; estilos al final de `site.css`.
+- **Encabezado por categoría** (`#cat-hero` en `index.html`, 2026-12-20): título grande con 3 fotos en franjas inclinadas (1 en el celular); fotos y frase en el objeto `H` del script. El menú ya no tiene "Próximamente" (confundía); **Poleras** va destacado en naranjo (`.cat-top`).
+- **Modelo mujer**: las fotos de `MUJER` / `AMBOS` en `preparar.py` muestran "Mujer de 1,70 m usando talla M" (con los datos del hombre si salen los dos) sobre la foto de la ficha y en el visor; en Características, "Modelo" lleva los dos. Texto en `store.js` (`MUJER`, `quien`).
+- En los textos visibles se dice "Poleras" a secas (sin "para hombre"); "para hombre" queda solo en títulos y descripciones para Google.
+- Falta TWH Spec (la polera no había llegado): al tener fotos, carpeta nueva en `editadas/` y una línea en `ELEGIDAS`.

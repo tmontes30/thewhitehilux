@@ -11,7 +11,7 @@ const urls = [
   ['', '1.0', 'daily'],
   ...Object.keys(config.categories).map((c) => ['index.html?cat=' + c, '0.9', 'daily']),
   ...products.filter((p) => p.active !== false && p.status !== 'oculto').map((p) => ['producto.html?id=' + encodeURIComponent(p.id), '0.8', 'weekly']),
-  ['nosotros.html', '0.5', 'monthly'], ['seguimiento.html', '0.3', 'monthly'],
+  ['lifestyle.html', '0.6', 'weekly'], ['nosotros.html', '0.5', 'monthly'], ['seguimiento.html', '0.3', 'monthly'],
   ['terminos.html', '0.2', 'yearly'], ['cambios.html', '0.3', 'yearly'], ['privacidad.html', '0.2', 'yearly'],
 ];
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

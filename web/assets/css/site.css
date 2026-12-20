@@ -325,8 +325,8 @@ html.filtered #hero, html.filtered #home-extras { display: none; }
 .choice.out:hover { border-color: #C9C9C4; }
 .stock.none { color: var(--red); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-.cats a.cat-soon { color: var(--accent); }
-.soon-dot { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; background: var(--accent); color: var(--ink); border-radius: 4px; padding: 1px 4px; margin-left: 4px; vertical-align: 2px; }
+.cats a.cat-top, .cats a.cat-top:hover { background: var(--accent); color: var(--ink); font-weight: 800; border-radius: 6px; padding: 4px 12px; border-bottom: 0; }
+.cats a.cat-top:hover, .cats a.cat-top[aria-current="page"] { background: #F2B04A; }
 .line-warn { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 4px; }
 .eta { font-size: 13.5px; color: var(--green); font-weight: 600; margin: 10px 0 0; }
 .eta:empty { display: none; }
@@ -528,4 +528,116 @@ html.pop-open { overflow: hidden; }
   .pop { place-items: end center; padding: 0; }
   .pop-in { width: 100%; border-radius: 18px 18px 0 0; transform: translateY(40px); padding-bottom: env(safe-area-inset-bottom); }
   .pop h2 b { font-size: 48px; }
+}
+
+/* ===== Lifestyle (2026-12-20): franja del inicio, galería y visor ===== */
+.lf-sec { background: var(--ink); color: var(--cream); padding: 34px 0 62px; overflow: hidden; }
+.lf-sec[hidden], html.filtered .lf-sec { display: none; }
+.lf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.lf-head h2 { margin: 2px 0 0; font-family: var(--display); font-size: clamp(26px, 3.4vw, 42px); line-height: 1; font-style: italic; text-transform: uppercase; }
+.lf-head .btn { width: auto; flex: none; }
+.lf-sub { margin: 10px 0 0; max-width: 56ch; font-size: 16px; color: rgba(242, 240, 232, .78); }
+.lf-btns { display: flex; gap: 10px; flex: none; }
+.lf-linea { border: 1px solid rgba(242, 240, 232, .45); color: var(--cream); background: transparent; }
+.lf-linea:hover { border-color: var(--cream); background: rgba(242, 240, 232, .1); }
+.lf-tira { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 0 10px; -webkit-overflow-scrolling: touch; }
+.lf-tira::-webkit-scrollbar { display: none; }
+.lf-foto { position: relative; display: block; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #2b2d2a; cursor: pointer; font: inherit; }
+.lf-tira { min-height: 520px; }
+.lf-tira .lf-foto { flex: none; height: 520px; }
+.lf-foto img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.lf-foto::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, var(--accent) 33.3%, var(--accent-2) 33.3% 66.6%, var(--accent-3) 66.6%); transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+.lf-foto span { position: absolute; left: 10px; bottom: 12px; max-width: calc(100% - 20px); background: rgba(20, 21, 19, .85); color: var(--cream); font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 6px; text-align: left; }
+.lf-foto:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+@media (hover: hover) { .lf-foto:hover img { transform: scale(1.05); } .lf-foto:hover::after { transform: none; } }
+.lf-hero { background-image: url('../img/lifestyle/8173.jpg'); background-position: center 42%; }
+.lf-page { padding-top: 18px; padding-bottom: 40px; }
+.lf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.lf-chip { flex: none; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.lf-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+.lf-galeria { display: flex; gap: 12px; align-items: flex-start; min-height: 60vh; }
+.lf-galeria > div { flex: 1 1 0; min-width: 0; display: grid; gap: 12px; }
+.lf-galeria .lf-foto { width: 100%; }
+.lf-ver { text-align: center; margin: 22px 0 0; }
+.lf-ver .btn { width: auto; display: inline-flex; }
+html.lf-open { overflow: hidden; }
+.lf-box { position: fixed; inset: 0; z-index: 1100; background: rgba(12, 12, 11, .95); display: flex; flex-direction: column; color: #fff; }
+.lf-img { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px; }
+.lf-img img { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; background-size: cover; border-radius: 6px; }
+.lf-x, .lf-nav { position: absolute; z-index: 1; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(20, 21, 19, .7); color: #fff; font-size: 20px; cursor: pointer; }
+.lf-x { top: calc(10px + env(safe-area-inset-top)); right: 10px; }
+.lf-nav { top: calc(50% - 60px); font-size: 32px; line-height: 1; }
+.lf-prev { left: 10px; } .lf-next { right: 10px; }
+.lf-bar { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--ink); }
+.lf-bar b { display: block; }
+.lf-bar .price, .lf-bar .price * { color: #fff; }
+.lf-bar .btn { width: auto; flex: none; }
+@media (max-width: 760px) {
+  .lf-sec { padding: 20px 0 50px; }
+  .lf-head { display: block; margin-bottom: 14px; }
+  .lf-head h2 { font-size: 28px; }
+  .lf-sub { font-size: 14.5px; margin-top: 8px; }
+  .lf-btns { margin-top: 14px; }
+  .lf-btns .btn { flex: 1; }
+  .lf-tira { min-height: 340px; }
+  .lf-tira .lf-foto { height: 340px; }
+  .lf-head .btn { padding-inline: 14px; }
+  .lf-foto span { font-size: 12px; left: 7px; bottom: 9px; padding: 5px 8px; }
+  .lf-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
+  .lf-chips::-webkit-scrollbar { display: none; }
+  .lf-galeria, .lf-galeria > div { gap: 8px; }
+  .lf-img { padding: 0; }
+  .lf-bar { justify-content: space-between; gap: 12px; }
+}
+/* Fotos lifestyle en la ficha y en las tarjetas */
+.item .pic .photo { display: block; position: absolute; inset: 0; }
+.item .pic .photo img { display: block; object-fit: cover; object-position: center 35%; }
+.main-pic > .photo { position: relative; display: block; width: 100%; aspect-ratio: 5 / 6; overflow: hidden; border-radius: 8px; background: #2b2d2a; }
+.main-pic:has(> .photo) { aspect-ratio: auto; display: block; }
+.main-pic > .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.main-pic > .photo.ancha img { object-fit: contain; }
+.main-pic > .photo .fondo { filter: blur(18px) brightness(.7); transform: scale(1.15); }
+.main-pic > .photo.ancha .fondo { object-fit: cover; }
+.thumb .photo, .thumb .photo img { display: block; width: 100%; height: 100%; }
+.thumb .photo img { object-fit: cover; border-radius: 5px; }
+.main-pic .quien { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 84px); background: rgba(20, 21, 19, .78); color: #fff; font-size: 12.5px; line-height: 1.35; font-weight: 600; padding: 6px 10px; border-radius: 6px; pointer-events: none; }
+.lf-bar small { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(242, 240, 232, .78); }
+/* Inicio: después de los primeros productos, invitación a las poleras */
+.grid.corto .item:nth-child(n+9) { display: none; }
+.ir-poleras { margin-top: 16px; border-radius: var(--radius); overflow: hidden; color: var(--cream); background: linear-gradient(90deg, rgba(20, 21, 19, .95) 25%, rgba(20, 21, 19, .55) 60%, rgba(20, 21, 19, .1)), url('../img/lifestyle/8393.jpg') center 17% / cover; }
+.ir-poleras[hidden] { display: none; }
+.ir-poleras > div { padding: 46px 40px; }
+.ir-poleras h2 { margin: 4px 0 8px; font-family: var(--display); font-size: clamp(26px, 3vw, 38px); line-height: 1; font-style: italic; text-transform: uppercase; }
+.ir-poleras p:not(.eyebrow) { margin: 0; font-size: 16px; color: rgba(242, 240, 232, .85); }
+.ir-poleras .lf-btns { margin-top: 20px; }
+.ir-poleras .btn { width: auto; }
+@media (max-width: 760px) {
+  .grid.corto .item:nth-child(n+7) { display: none; }
+  .ir-poleras { background: linear-gradient(0deg, rgba(20, 21, 19, .96) 45%, rgba(20, 21, 19, .15)), url('../img/lifestyle/8393-s.jpg') center top / auto 250px no-repeat var(--ink); }
+  .ir-poleras > div { padding: 170px 18px 20px; }
+  .ir-poleras .lf-btns { flex-direction: column; }
+  .ir-poleras .btn { width: 100%; }
+}
+/* Encabezado de cada categoría: título + fotos en franjas inclinadas */
+.cat-hero { position: relative; overflow: hidden; background: var(--ink); color: var(--cream); }
+.cat-hero[hidden] { display: none; }
+.cat-hero .wrap { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 270px; padding-block: 30px; }
+.cat-hero h1 { font-family: var(--display); font-size: clamp(34px, 5vw, 68px); line-height: 1; font-style: italic; text-transform: uppercase; margin: 6px 0 12px; }
+.cat-hero p:not(.eyebrow) { max-width: 34ch; font-size: 17px; color: rgba(242, 240, 232, .85); }
+.ch-fotos { position: absolute; top: 0; bottom: 0; right: -40px; width: 56%; display: flex; gap: 10px; transform: skewX(-14deg); border-left: 10px solid var(--accent); box-shadow: -10px 0 0 var(--accent-2), -20px 0 0 var(--accent-3); padding-left: 10px; }
+.ch-fotos span { flex: 1; min-width: 0; overflow: hidden; background: #F1F1F0; }
+.ch-fotos img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transform: skewX(14deg) scale(1.35); }
+.ch-polera img { object-position: center 38%; }
+.ch-jockey .ch-fotos img { transform: skewX(14deg) scale(1.2); object-position: center; }
+.ch-neumaticos .ch-fotos img { object-position: center 10%; }
+.ch-stickers .ch-fotos span { background: #2B2D2A; }
+.ch-stickers .ch-fotos img { object-fit: contain; object-position: center; transform: skewX(14deg) scale(.72); }
+@media (max-width: 760px) {
+  .cats a.cat-top { padding: 6px 12px; align-self: center; }
+  .cat-hero .wrap { min-height: 176px; padding-block: 18px; }
+  .cat-hero h1 { font-size: 29px; margin: 4px 0 8px; }
+  .cat-hero p:not(.eyebrow) { font-size: 14px; max-width: 20ch; }
+  .cat-hero .eyebrow { font-size: 10.5px; }
+  .ch-fotos { width: 45%; right: -34px; border-left-width: 6px; box-shadow: -6px 0 0 var(--accent-2), -12px 0 0 var(--accent-3); padding-left: 6px; gap: 6px; }
+  .ch-fotos span:nth-child(n+2) { display: none; }
 }

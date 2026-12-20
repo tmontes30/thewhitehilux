@@ -12,12 +12,12 @@
 <meta property="og:title" content="Poleras para hombre off road y 4x4 | The White Hilux">
 <meta property="og:description" content="Poleras, polerones, jockeys y stickers para los amantes del off road, el 4x4 y las camionetas. Envío a todo Chile.">
 <meta property="og:url" content="https://thewhitehilux.cavedevz.com/">
-<meta property="og:image" content="https://thewhitehilux.cavedevz.com/assets/img/hilux/hilux-1.png">
+<meta property="og:image" content="https://thewhitehilux.cavedevz.com/assets/img/lifestyle/8206.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"OnlineStore","@id":"https://thewhitehilux.cavedevz.com/#tienda","name":"The White Hilux","alternateName":"TWH","url":"https://thewhitehilux.cavedevz.com/",
-  "logo":"https://thewhitehilux.cavedevz.com/assets/img/email/logo-escudo.png","image":"https://thewhitehilux.cavedevz.com/assets/img/hilux/hilux-1.png",
+  "logo":"https://thewhitehilux.cavedevz.com/assets/img/email/logo-escudo.png","image":"https://thewhitehilux.cavedevz.com/assets/img/lifestyle/8206.jpg",
   "description":"Ropa off road y 4x4 para hombre: poleras, polerones, jockeys y stickers. Envío a todo Chile.",
   "sameAs":["https://www.instagram.com/the.whitehilux/"],"areaServed":"CL","currenciesAccepted":"CLP"},
  {"@type":"WebSite","@id":"https://thewhitehilux.cavedevz.com/#web","name":"The White Hilux","url":"https://thewhitehilux.cavedevz.com/","inLanguage":"es-CL",
@@ -34,19 +34,16 @@
 <body>
 <div id="site-header"></div>
 
-<section class="hero photo-bg" id="hero">
-  <div class="wrap hero-in">
-    <div>
-      <img class="hero-mark" src="assets/logos/logo-oficial.svg" alt="The White Hilux · 4WD Race Dept.">
-      <p>Poleras para hombre, polerones, jockeys y stickers para los amantes del off road, el 4x4 y las camionetas.</p>
-      <div class="ctas">
-        <a class="btn accent" href="#productos">Ver colección</a>
-      </div>
-    </div>
+<section class="lf-sec" id="hero" aria-label="TWH en terreno">
+  <div class="wrap lf-head">
+    <div><p class="eyebrow">The White Hilux</p><h2>TWH en terreno</h2>
+      <p class="lf-sub">Poleras, polerones, jockeys y stickers para los amantes del off road, el 4x4 y las camionetas.</p></div>
+    <div class="lf-btns"><a class="btn accent" href="#productos">Ver colección</a><a class="btn lf-linea" href="lifestyle.html" data-track="Lifestyle · ver todas">Ver más fotos</a></div>
   </div>
+  <div class="lf-tira"></div>
 </section>
 
-<main class="wrap">
+<div class="wrap">
   <div id="home-extras">
     <div class="perks-strip">
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><p><b>Envío a todo Chile</b><span id="perk-ship">Gratis en RM sobre $40.000</span></p></div>
@@ -55,7 +52,30 @@
     </div>
     <div class="cat-tiles" id="cat-tiles"></div>
   </div>
+</div>
 
+<section class="cat-hero" id="cat-hero" hidden></section>
+<script>
+  // Encabezado de cada categoría: título con fotos en franjas inclinadas (se dibuja sin esperar los datos)
+  (function () {
+    var q = new URLSearchParams(location.search), L = 'assets/img/lifestyle/', P = 'assets/img/productos/', N = 'assets/img/neumaticos/', G = 'assets/logos/';
+    var H = {
+      polera: ['Poleras', 'Tela gruesa, estampados TWH y tallas hasta XXL.', [L + '8407-s.jpg', L + '8329-s.jpg', L + '8367-s.jpg']],
+      neumaticos: ['Neumáticos', 'AT, RT y MT en todas las medidas, con instalación y balanceo en la RM.', [N + 'at-06.jpg', N + 'mt-04.jpg', N + 'mt-01.jpg']],
+      poleron: ['Polerones', 'Canguro con capucha, para los días fríos de cerro.', [P + 'poleron-canguro-basico-escudo-4x4-team-negro-frente.png', P + 'poleron-canguro-basico-white-hilux-script-negro-frente.png', P + 'poleron-canguro-basico-twh-logo-pecho-negro-frente.png']],
+      jockey: ['Jockeys', '5 paneles con parche tejido o bordado.', [P + 'jockey-5-paneles-escudo-4x4-team-bordado-negro-jockey.png', P + 'jockey-5-paneles-twh-parche-tejido-negro-jockey.png', P + 'jockey-5-paneles-sunset-bordado-negro-jockey.png']],
+      stickers: ['Stickers', 'Vinilo de 10 cm para la camioneta, el casco o el notebook.', [G + 'checkered-shield.svg', G + 'race-dept-ops.svg', G + 'speed-shop.svg']]
+    }, k = q.get('cat'), h = !q.get('q') && H[k], box = document.getElementById('cat-hero');
+    if (!h) return;
+    box.className += ' ch-' + k;
+    box.innerHTML = '<div class="ch-fotos" aria-hidden="true">' + h[2].map(function (f) { return '<span><img src="' + f + '" alt=""></span>'; }).join('') + '</div>' +
+      '<div class="wrap"><p class="eyebrow">The White Hilux</p><h1>' + h[0] + '</h1><p>' + h[1] + '</p></div>';
+    box.hidden = false;
+    document.documentElement.classList.add('con-cat');
+  })();
+</script>
+
+<main class="wrap">
   <div class="crumbs" id="crumbs"></div>
   <div class="list-layout" id="productos">
     <section>
@@ -72,23 +92,30 @@
       <div class="quick-filters" id="quick" hidden></div>
       <div class="active-filters" id="active"></div>
       <div class="grid" id="grid"><div class="grid-loading" role="status"><span class="spinner"></span>Cargando productos…</div></div>
+      <div class="ir-poleras" id="ir-poleras" hidden>
+        <div><p class="eyebrow">Poleras</p><h2>Encuentra la tuya</h2><p id="ir-txt"></p>
+          <div class="lf-btns"><a class="btn accent" href="index.html?cat=polera" data-track="Inicio · ir a las poleras">Ir a las poleras</a>
+          <button type="button" class="btn lf-linea" id="ver-todo" data-track="Inicio · seguir viendo todo">Seguir viendo todo</button></div></div>
+      </div>
       <div class="empty-list" id="empty" hidden>No encontramos productos con esos filtros. <a href="index.html#productos">Ver toda la colección</a></div>
     </section>
   </div>
   <!-- Texto para buscadores (y clientes): qué vendemos, con las palabras que la gente busca. Cambia según la categoría. -->
   <section class="seo-text" id="seo-text">
-    <h2>Poleras para hombre con estilo off road</h2>
-    <p>En The White Hilux diseñamos <b>poleras para hombre</b>, polerones, jockeys y stickers para los que viven el off road, el 4x4 y las camionetas. Poleras de tela gruesa con estampados TWH en el pecho y la espalda, en negro y blanco, tallas S a XXL.</p>
+    <h2>Poleras con estilo off road</h2>
+    <p>En The White Hilux diseñamos <b>poleras</b>, polerones, jockeys y stickers para los que viven el off road, el 4x4 y las camionetas. Poleras de tela gruesa con estampados TWH en el pecho y la espalda, en negro y blanco, tallas S a XXL.</p>
     <p>Hacemos <b>envío a todo Chile</b> (gratis en la Región Metropolitana sobre $40.000) y tienes <b>retiro gratis</b> en Lo Barnechea y Las Condes. Paga seguro con Mercado Pago.</p>
   </section>
 </main>
 
 <div id="site-footer"></div>
 <script src="data/catalog.js"></script>
+<script src="data/lifestyle.js"></script>
 <script src="assets/js/firebase-config.js"></script>
 <script src="assets/js/core.js"></script>
 <script src="assets/js/mockups.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/lifestyle.js"></script>
 <script>
 TWH.loadData().then(function (d) {
   var cfg = d.config, cats = cfg.categories;
@@ -172,8 +199,8 @@ TWH.loadData().then(function (d) {
     if (html) { box.innerHTML = html; box.hidden = false; }
   })();
 
-  // Accesos por categoría
-  document.getElementById('cat-tiles').innerHTML = Object.keys(cats).map(function (k) {
+  // Accesos por categoría (los stickers quedan solo en el menú, para que sea una sola línea)
+  document.getElementById('cat-tiles').innerHTML = Object.keys(cats).filter(function (k) { return k !== 'stickers'; }).map(function (k) {
     var ps = d.products.filter(function (p) { return p.type === k; });
     if (!ps.length) return '';
     var priced = ps.filter(function (p) { return p.price > 0; });
@@ -217,10 +244,10 @@ TWH.loadData().then(function (d) {
 
   // SEO por categoría: título de la pestaña, descripción para Google, título visible y texto de abajo
   var SEO = {
-    polera: ['Poleras para hombre off road y 4x4 | The White Hilux', 'Poleras para hombre con estampados off road, 4x4 y camionetas. Tela gruesa, negro y blanco, tallas S a XXL. Envío a todo Chile y retiro gratis en Santiago.', 'Poleras para hombre',
-      'Poleras para hombre estilo off road', 'Nuestras <b>poleras de hombre</b> son de tela gruesa y de calidad, con estampados TWH chicos en el pecho y diseños en la espalda inspirados en el 4x4, las carreras y las camionetas. Las encuentras en negro y blanco, en tallas S, M, L, XL y XXL.'],
-    poleron: ['Polerones para hombre off road | The White Hilux', 'Polerones canguro para hombre con diseños off road y 4x4. Envío a todo Chile y retiro gratis en Santiago.', 'Polerones para hombre',
-      'Polerones para hombre off road', 'Polerones canguro con capucha y estampados TWH, para el frío de la cordillera o la ciudad.'],
+    polera: ['Poleras para hombre off road y 4x4 | The White Hilux', 'Poleras para hombre con estampados off road, 4x4 y camionetas. Tela gruesa, negro y blanco, tallas S a XXL. Envío a todo Chile y retiro gratis en Santiago.', 'Poleras',
+      'Poleras estilo off road', 'Nuestras <b>poleras</b> son de tela gruesa y de calidad, con estampados TWH chicos en el pecho y diseños en la espalda inspirados en el 4x4, las carreras y las camionetas. Las encuentras en negro y blanco, en tallas S, M, L, XL y XXL.'],
+    poleron: ['Polerones para hombre off road | The White Hilux', 'Polerones canguro para hombre con diseños off road y 4x4. Envío a todo Chile y retiro gratis en Santiago.', 'Polerones',
+      'Polerones off road', 'Polerones canguro con capucha y estampados TWH, para el frío de la cordillera o la ciudad.'],
     jockey: ['Jockeys 5 paneles off road y 4x4 | The White Hilux', 'Jockeys de 5 paneles con parche tejido o bordado TWH, estilo off road. Envío a todo Chile.', 'Jockeys 5 paneles',
       'Jockeys off road', 'Jockeys de 5 paneles con parches TWH, ajustables, para complementar tu polera.'],
     stickers: ['Stickers 4x4 y off road para tu camioneta | The White Hilux', 'Stickers de vinilo troquelado de 10 cm con diseños TWH off road y 4x4 para tu camioneta, notebook o casco.', 'Stickers',
@@ -240,7 +267,9 @@ TWH.loadData().then(function (d) {
     if (f.q) { var rb = document.createElement('meta'); rb.name = 'robots'; rb.content = 'noindex, follow'; document.head.appendChild(rb); } // búsquedas internas: que Google no las guarde
   }
   var title = f.q ? 'Resultados para “' + f.q + '”' : (f.cat ? (seo ? seo[2] : cats[f.cat]) : (f.estado && ESTADOS[f.estado] ? ESTADOS[f.estado] : 'Toda la colección'));
-  document.getElementById('list-title').textContent = title;
+  var lt = document.getElementById('list-title');
+  if (document.documentElement.classList.contains('con-cat')) lt.parentNode.removeChild(lt); // el título va en el encabezado de la categoría
+  else lt.textContent = title;
   document.getElementById('crumbs').innerHTML = filtered ? '<a href="index.html">Inicio</a> › ' + TWH.esc(title) : '';
 
   function render() {
@@ -306,14 +335,15 @@ TWH.loadData().then(function (d) {
       if (!f.color) p.colors.forEach(function (c) { if (c !== color && colorOk(p, c)) cols.push(c); });
       var slides = [];
       cols.forEach(function (c, k) {
-        var n = TWH.pictureCount(p, c) - (k && p.photos ? p.photos.length : 0);
+        // de las lifestyle: 2 del color de la tarjeta y 1 de cada otro color (todas están en la ficha)
+        var lf = TWH.lifeFor(p, c).length, n = TWH.pictureCount(p, c) - lf + Math.min(lf, k ? 1 : 2);
         for (var i = 0; i < n; i++) slides.push({ c: c, i: i });
       });
       var dots = p.colors.map(function (c) { return '<span class="cdot' + (c === color && p.colors.length > 1 ? ' on' : '') + '" data-c="' + c + '" title="' + cfg.colors[c] + '" style="background:' + TWHMock.GARMENTS[c].g + '"></span>'; }).join('');
       var extra = (p._design ? '&d=' + p._design : '') + (color && p.colors.length > 1 ? '&color=' + color : '') + (f.talla ? '&talla=' + encodeURIComponent(f.talla) : '');
       return '<a class="item" href="producto.html?id=' + encodeURIComponent(p.id) + extra + '">' +
         '<div class="pic"' + (slides.length > 1 ? ' data-n="' + slides.length + '"' : '') + '>' + tagFor(p) +
-        slides.map(function (s, k) { return '<div class="sl' + (k ? '' : ' on') + '" data-c="' + (s.c || '') + '">' + TWH.picture(p, s.i, s.c) + '</div>'; }).join('') + '</div>' +
+        slides.map(function (s, k) { return '<div class="sl' + (k ? '' : ' on') + '" data-c="' + (s.c || '') + '">' + (k ? TWH.picture(p, s.i, s.c).replace(/ src="(assets\/img\/lifestyle)/, ' data-src="$1') : TWH.picture(p, s.i, s.c)) + '</div>'; }).join('') + '</div>' +
         '<div class="body"><span class="title">' + TWH.esc(p.name) + '</span>' +
         TWH.priceHtml(p) +
         (p.status !== 'proximamente' && !p.cotizar && !soldOut(p) ? '<span class="pickup-chip">Retiro gratis ' + pickWord + '</span>' : '') +
@@ -342,6 +372,8 @@ TWH.loadData().then(function (d) {
     var sl = pic.querySelectorAll('.sl'), cur = 0;
     for (var i = 0; i < sl.length; i++) if (sl[i].classList.contains('on')) cur = i;
     var nx = (cur + 1) % sl.length;
+    // las lifestyle se descargan recién cuando les va a tocar
+    [nx, (nx + 1) % sl.length].forEach(function (j) { var im = sl[j].querySelector('img[data-src]'); if (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } });
     sl[cur].classList.remove('on'); sl[nx].classList.add('on');
     var c = sl[nx].getAttribute('data-c'), a = pic.parentNode;
     if (!c) return;
@@ -359,6 +391,19 @@ TWH.loadData().then(function (d) {
   }, 800);
   render();
   verFotos();
+  // Inicio: se ven los primeros productos (2 filas en PC, 3 en el celular) y después se ofrece ir a las poleras
+  (function () {
+    var pol = d.products.filter(function (p) { return p.type === 'polera' && p.status !== 'proximamente' && p.price > 0; });
+    var abierto = false; try { abierto = sessionStorage.getItem('twh-todo') === '1'; } catch (e) {}
+    if (filtered || !pol.length || abierto) return;
+    var grid = document.getElementById('grid'), box = document.getElementById('ir-poleras');
+    document.getElementById('ir-txt').textContent = pol.length + ' modelos desde ' + TWH.money(Math.min.apply(null, pol.map(function (p) { return p.price; }))) + ', con envío a todo Chile.';
+    grid.classList.add('corto'); box.hidden = false;
+    document.getElementById('ver-todo').addEventListener('click', function () {
+      grid.classList.remove('corto'); box.hidden = true;
+      try { sessionStorage.setItem('twh-todo', '1'); } catch (e) {} // al volver de una ficha sigue abierto
+    });
+  })();
   // Visitas: qué filtran y buscan (y lo que no encontraron)
   (function () {
     var n = document.querySelectorAll('#grid .item').length;

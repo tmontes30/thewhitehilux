@@ -62,10 +62,27 @@
     return window.TWHCore.orderedImages(p, color); // poleras y polerones: frente primero
   }
   function usesImages(p, color) { return imagesFor(p, color).length > 0; }
-  function picture(p, i, color) {
+  // Fotos lifestyle del producto en ese color (data/lifestyle.js): van después de las fotos de la prenda
+  function lifeFor(p, color) {
+    return (window.TWH_LIFE || []).filter(function (f) { return f.p === p.id && f.color === (color || p.colors[0]); });
+  }
+  // Estatura y talla de quien modela: en las fotos con la modelo mujer, o de los dos si salen ambos
+  var MUJER = 'Mujer de 1,70 m usando talla M';
+  function quien(f, p) {
+    if (!f.m) return '';
+    var h = (p.features || []).filter(function (x) { return x[0] === 'Modelo'; })[0];
+    return (f.m === 'ambos' && h ? 'Hombre: ' + h[1].charAt(0).toLowerCase() + h[1].slice(1) + ' · ' : '') + MUJER;
+  }
+  function lifeHtml(f, p, big) {
+    var b = 'assets/img/lifestyle/' + f.id, alt = esc(p.name + ' en terreno'), ancha = f.w > f.h;
+    return '<span class="photo' + (ancha ? ' ancha' : '') + '">' + (big && ancha ? '<img class="fondo" src="' + b + '-s.jpg" alt="">' : '') +
+      '<img src="' + b + (big ? '' : '-s') + '.jpg" alt="' + alt + '"' + (big ? '' : ' loading="lazy"') + '>' + (big && f.m ? '<span class="quien">' + esc(quien(f, p)) + '</span>' : '') + '</span>';
+  }
+  function picture(p, i, color, big) {
     var imgs = imagesFor(p, color);
     var base = imgs.length ? imgs.length : p.views.length;
-    if (p.photos && i >= base) return '<img src="' + esc(p.photos[i - base]) + '" alt="' + esc(p.name) + '" loading="lazy" class="photo">';
+    var lf = i >= base ? lifeFor(p, color)[i - base] : null;
+    if (lf) return lifeHtml(lf, p, big);
     if (imgs.length) {
       var src = imgs[Math.min(i || 0, imgs.length - 1)];
       return '<img src="' + esc(src) + '" alt="' + esc(p.name) + '" loading="lazy">';
@@ -73,7 +90,7 @@
     var v = p.views[Math.min(i || 0, p.views.length - 1)];
     return TWHMock.mock(v, color || p.colors[0] || 'negro', p.name);
   }
-  function pictureCount(p, color) { return (usesImages(p, color) ? imagesFor(p, color).length : p.views.length) + (p.photos ? p.photos.length : 0); }
+  function pictureCount(p, color) { return (usesImages(p, color) ? imagesFor(p, color).length : p.views.length) + lifeFor(p, color).length; }
 
   // Repara textos con tildes rotas ("Ãšnica" → "Única"): pasaba con el link del correo de carrito abandonado.
   function fixText(s) { s = String(s == null ? '' : s); if (!/[ÃÂ]/.test(s)) return s; var W = '\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178'; try { return decodeURIComponent(s.replace(/[\s\S]/g, function (c) { var n = c.charCodeAt(0); if (n > 255) { var i = W.indexOf(c); if (i < 0) throw 0; n = 128 + i; } return '%' + (n < 16 ? '0' : '') + n.toString(16); })); } catch (e) { return s; } }
@@ -132,8 +149,8 @@
         '<a class="icon-link" href="https://www.instagram.com/the.whitehilux/" target="_blank" rel="noopener" aria-label="Instagram">' + ICON.ig + '<span class="label">Instagram</span></a>' +
         '<a class="icon-link" href="carrito.html" aria-label="Carrito">' + ICON.cart + '<span class="label">Carrito</span><span class="badge" id="cart-count" hidden>0</span></a>' +
         '</div></div><nav class="wrap cats" aria-label="Categorías"><a href="index.html"' + (document.getElementById('productos') && !params.get('cat') && !params.get('q') && !params.get('estado') ? ' aria-current="page"' : '') + '>Todo</a>' +
-        Object.keys(cats).map(function (k) { return '<a href="index.html?cat=' + k + '"' + (params.get('cat') === k ? ' aria-current="page"' : '') + '>' + esc(cats[k]) + '</a>'; }).join('') +
-        '<a href="nosotros.html"' + (/nosotros/.test(location.pathname) ? ' aria-current="page"' : '') + '>Nosotros</a><a href="seguimiento.html"' + (/seguimiento/.test(location.pathname) ? ' aria-current="page"' : '') + '>Sigue tu pedido</a><span class="spacer"></span>' + (free ? '<span class="ship-note">Envío a todo Chile</span>' : '') +
+        Object.keys(cats).map(function (k) { return '<a href="index.html?cat=' + k + '"' + (k === 'polera' ? ' class="cat-top"' : '') + (params.get('cat') === k ? ' aria-current="page"' : '') + '>' + esc(cats[k]) + '</a>'; }).join('') +
+        '<a href="lifestyle.html"' + (/lifestyle/.test(location.pathname) ? ' aria-current="page"' : '') + '>Lifestyle</a><a href="nosotros.html"' + (/nosotros/.test(location.pathname) ? ' aria-current="page"' : '') + '>Nosotros</a><a href="seguimiento.html"' + (/seguimiento/.test(location.pathname) ? ' aria-current="page"' : '') + '>Sigue tu pedido</a><span class="spacer"></span>' + (free ? '<span class="ship-note">Envío a todo Chile</span>' : '') +
         '</nav><div class="stripes"></div></header>';
     }
     var f = document.getElementById('site-footer');
@@ -142,7 +159,7 @@
       f.innerHTML = '<footer class="foot"><div class="wrap foot-in">' +
         '<div><img src="assets/logos/logo-oficial.svg" alt="The White Hilux · 4WD Race Dept."><p>Merch off road de @the.whitehilux.</p></div>' +
         '<div><h4>Tienda</h4>' + Object.keys(c2).map(function (k) { return '<a href="index.html?cat=' + k + '">' + esc(c2[k]) + '</a>'; }).join('') + '</div>' +
-        '<div><h4>Ayuda</h4><a href="seguimiento.html"><b>Sigue tu pedido</b></a><a href="nosotros.html">Nosotros</a><a href="carrito.html">Mi carrito</a>' +
+        '<div><h4>Ayuda</h4><a href="seguimiento.html"><b>Sigue tu pedido</b></a><a href="lifestyle.html">Lifestyle</a><a href="nosotros.html">Nosotros</a><a href="carrito.html">Mi carrito</a>' +
         (D && D.config.whatsapp ? '<a class="foot-wa" href="https://wa.me/' + D.config.whatsapp + '?text=' + encodeURIComponent('Hola! Vengo de la tienda The White Hilux y tengo una consulta') + '" target="_blank" rel="noopener">' + WA_ICON + 'WhatsApp</a>' : '') +
         (D && D.config.email ? '<a href="mailto:' + esc(D.config.email) + '">✉ ' + esc(D.config.email) + '</a>' : '') +
         '<a href="https://www.instagram.com/the.whitehilux/" target="_blank" rel="noopener">Instagram @the.whitehilux</a></div>' +
@@ -150,19 +167,6 @@
         '</div><div class="wrap foot-bottom"><span>© The White Hilux</span><span>Pagos procesados por Mercado Pago · Hilux es marca de Toyota; no estamos afiliados</span></div></footer>';
     }
     updateBadge();
-    if (h && D) {
-      loadData().then(function (d) {
-        if (!d.products.some(function (p) { return p.status === 'proximamente'; })) return;
-        var nos = h.querySelector('.cats a[href="nosotros.html"]');
-        if (!nos) return;
-        var a = document.createElement('a');
-        a.href = 'index.html?estado=proximamente';
-        a.className = 'cat-soon';
-        a.innerHTML = 'Próximamente <span class="soon-dot">NUEVO</span>';
-        if (params.get('estado') === 'proximamente') a.setAttribute('aria-current', 'page');
-        nos.parentNode.insertBefore(a, nos);
-      });
-    }
     renderWhatsApp();
   }
 
@@ -268,7 +272,7 @@
     else if (el.closest('.thumbs')) t = 'Miniatura de foto';
     else if (el.classList.contains('qf-size')) t = 'Filtro de talla';
     else if (el.classList.contains('qf-color')) t = 'Filtro de color';
-    var ZONAS = { inicio: 'Inicio', categoria: 'Categoría', busqueda: 'Búsqueda', estado: 'Próximamente', producto: 'Ficha', carrito: 'Carrito', gracias: 'Gracias', seguimiento: 'Seguimiento', nosotros: 'Nosotros' };
+    var ZONAS = { inicio: 'Inicio', categoria: 'Categoría', busqueda: 'Búsqueda', estado: 'Próximamente', producto: 'Ficha', carrito: 'Carrito', gracias: 'Gracias', seguimiento: 'Seguimiento', nosotros: 'Nosotros', lifestyle: 'Lifestyle' };
     var pg = pagina().split(':')[0];
     var zona = el.closest('header') ? 'Menú' : el.closest('footer') ? 'Pie' : ZONAS[pg] || pg;
     return (zona + ' · ' + t).slice(0, 60);
@@ -307,7 +311,7 @@
   function popDebeSalir() {
     if (/[?&]popup=1/.test(location.search)) return true;
     var f = location.pathname.split('/').pop();
-    if (f && !/^(index|producto|nosotros)(\.html)?$/.test(f)) return false;
+    if (f && !/^(index|producto|nosotros|lifestyle)(\.html)?$/.test(f)) return false;
     if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)) return false;
     var e = popEstado();
     if (!e) return true;
@@ -394,5 +398,5 @@
   document.addEventListener('DOMContentLoaded', iniciarVisitas);
   document.addEventListener('DOMContentLoaded', popup);
 
-  window.TWH = { core: window.TWHCore, loadData: loadData, Cart: Cart, money: money, esc: esc, picture: picture, pictureCount: pictureCount, updateBadge: updateBadge, ICON: ICON, WA_ICON: WA_ICON, priceHtml: priceHtml, track: track, paso: paso };
+  window.TWH = { core: window.TWHCore, loadData: loadData, Cart: Cart, money: money, esc: esc, picture: picture, pictureCount: pictureCount, lifeFor: lifeFor, quien: quien, MUJER: MUJER, updateBadge: updateBadge, ICON: ICON, WA_ICON: WA_ICON, priceHtml: priceHtml, track: track, paso: paso };
 })();

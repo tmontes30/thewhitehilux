@@ -2731,7 +2731,7 @@ $('manual-form').addEventListener('submit', async (e) => {
 let visitas = null; // { 'YYYY-MM-DD': { pv, prod, cart, click, filtro, busca, vacia, fuente, disp, embudo } }
 let clPeriod = '30d';
 const CL_PERIODS = ['hoy', '7d', '30d', 'mes', 'mesant', 'todo'];
-const PAGINAS = { inicio: 'Inicio', busqueda: 'Resultados de búsqueda', producto: 'Ficha de producto', carrito: 'Carrito', gracias: 'Gracias por tu compra', 'pago-pendiente': 'Pago pendiente', 'pago-fallido': 'Pago fallido', seguimiento: 'Sigue tu pedido', nosotros: 'Nosotros', terminos: 'Términos', cambios: 'Cambios y devoluciones', privacidad: 'Privacidad', 'estado:proximamente': 'Próximamente' };
+const PAGINAS = { inicio: 'Inicio', busqueda: 'Resultados de búsqueda', producto: 'Ficha de producto', carrito: 'Carrito', gracias: 'Gracias por tu compra', 'pago-pendiente': 'Pago pendiente', 'pago-fallido': 'Pago fallido', seguimiento: 'Sigue tu pedido', nosotros: 'Nosotros', lifestyle: 'Lifestyle', terminos: 'Términos', cambios: 'Cambios y devoluciones', privacidad: 'Privacidad', 'estado:proximamente': 'Próximamente' };
 
 // "Me gusta" netos de un producto (todo el historial): like − nolike
 function likesOf(id) {
