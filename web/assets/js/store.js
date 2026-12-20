@@ -66,17 +66,13 @@
   function lifeFor(p, color) {
     return (window.TWH_LIFE || []).filter(function (f) { return f.p === p.id && f.color === (color || p.colors[0]); });
   }
-  // Estatura y talla de quien modela: en las fotos con la modelo mujer, o de los dos si salen ambos
-  var MUJER = 'Mujer de 1,70 m usando talla M';
-  function quien(f, p) {
-    if (!f.m) return '';
-    var h = (p.features || []).filter(function (x) { return x[0] === 'Modelo'; })[0];
-    return (f.m === 'ambos' && h ? 'Hombre: ' + h[1].charAt(0).toLowerCase() + h[1].slice(1) + ' · ' : '') + MUJER;
-  }
+  // Estatura y talla de quien modela, sobre cada foto lifestyle
+  var MUJER = 'Mujer de 1,70 m usando talla M', HOMBRE = 'Hombre de 1,74 m usando talla XL';
+  function quien(f) { return { hombre: HOMBRE, mujer: MUJER, ambos: HOMBRE + ' · ' + MUJER }[f.m] || ''; }
   function lifeHtml(f, p, big) {
     var b = 'assets/img/lifestyle/' + f.id, alt = esc(p.name + ' en terreno'), ancha = f.w > f.h;
     return '<span class="photo' + (ancha ? ' ancha' : '') + '">' + (big && ancha ? '<img class="fondo" src="' + b + '-s.jpg" alt="">' : '') +
-      '<img src="' + b + (big ? '' : '-s') + '.jpg" alt="' + alt + '"' + (big ? '' : ' loading="lazy"') + '>' + (big && f.m ? '<span class="quien">' + esc(quien(f, p)) + '</span>' : '') + '</span>';
+      '<img src="' + b + (big ? '' : '-s') + '.jpg" alt="' + alt + '"' + (big ? '' : ' loading="lazy"') + '>' + (big && f.m ? '<span class="quien">' + esc(quien(f)) + '</span>' : '') + '</span>';
   }
   function picture(p, i, color, big) {
     var imgs = imagesFor(p, color);

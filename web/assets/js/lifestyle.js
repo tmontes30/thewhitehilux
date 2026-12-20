@@ -30,7 +30,7 @@
       k = (n + lista.length) % lista.length;
       var x = lista[k];
       d.querySelector('.lf-img').innerHTML = '<img src="' + DIR + x.f.id + '.jpg" alt="' + esc(alt(x)) + '" style="background-image:url(' + DIR + x.f.id + '-s.jpg)" width="' + x.f.w + '" height="' + x.f.h + '">';
-      d.querySelector('.lf-bar').innerHTML = '<div><b>' + esc(x.p.name) + '</b>' + TWH.priceHtml(x.p) + (x.f.m ? '<small>' + esc(TWH.quien(x.f, x.p)) + '</small>' : '') + '</div><a class="btn accent" href="' + link(x) + '" data-track="Lifestyle · ver ' + esc(x.p.name) + '">Ver polera</a>';
+      d.querySelector('.lf-bar').innerHTML = '<div><b>' + esc(x.p.name) + '</b>' + TWH.priceHtml(x.p) + (x.f.m ? '<small>' + esc(TWH.quien(x.f)) + '</small>' : '') + '</div><a class="btn accent" href="' + link(x) + '" data-track="Lifestyle · ver ' + esc(x.p.name) + '">Ver polera</a>';
       [k + 1, k - 1].forEach(function (j) { new Image().src = DIR + lista[(j + lista.length) % lista.length].f.id + '.jpg'; });
     }
     function cerrar() {

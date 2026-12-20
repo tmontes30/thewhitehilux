@@ -23,6 +23,8 @@ PORTADA = [8206, 8407, 8463, 8367, 8236, 8163, 8311, 8472, 8251, 8350, 8425, 830
 # Fotos donde sale la modelo mujer (muestran su estatura y talla) y fotos donde salen los dos
 MUJER = [8356, 8358, 8183, 8329, 8322]
 AMBOS = [8490]
+# El del casco (polera blanca, en moto) es otra persona: sin medidas hasta tenerlas. En todas las demás sale el modelo hombre.
+SIN_MEDIDAS = [8236, 8281, 8294]
 # Acercamientos: recorte (izquierda, arriba, derecha, abajo) en proporción de la foto
 RECORTE = {8358: (.10, .30, .80, .883), 8281: (.25, .08, .95, .663)}
 # Primeros planos de la polera blanca tomados a la sombra (salían lilas): se corrige la luz con un trozo liso de la tela
@@ -63,8 +65,8 @@ for carpeta, pid, colores in ELEGIDAS:
                 im = im.crop((int(a * im.width), int(b * im.height), int(c2 * im.width), int(d * im.height)))
             w, h = guardar(im, n)
             fotos[n] = {'id': n, 'p': pid, 'color': color, 'w': w, 'h': h}
-            if n in MUJER + AMBOS:
-                fotos[n]['m'] = 'ambos' if n in AMBOS else 'mujer'
+            if n not in SIN_MEDIDAS:
+                fotos[n]['m'] = 'ambos' if n in AMBOS else 'mujer' if n in MUJER else 'hombre'
             if n in PORTADA:
                 fotos[n]['top'] = PORTADA.index(n) + 1
 for n in NOSOTROS:
@@ -76,6 +78,6 @@ for f in os.listdir(SALIDA):
         os.remove(os.path.join(SALIDA, f))
 with open(os.path.join(RAIZ, 'web', 'data', 'lifestyle.js'), 'w', encoding='utf8', newline='') as s:
     s.write('// Fotos lifestyle. Lo genera disenos/lifestyle/preparar.py: no editar a mano.\n')
-    s.write('// id = archivo en assets/img/lifestyle/ (<id>.jpg y <id>-s.jpg); p = producto; top = orden en el inicio; m = sale la modelo mujer (o ambos).\n')
+    s.write('// id = archivo en assets/img/lifestyle/ (<id>.jpg y <id>-s.jpg); p = producto; top = orden en el inicio; m = quién modela (hombre, mujer o ambos).\n')
     s.write('window.TWH_LIFE = [\n' + ',\n'.join('  ' + json.dumps(f) for f in fotos.values()) + '\n];\n')
 print(len(fotos), 'fotos')
