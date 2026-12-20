@@ -1,7 +1,7 @@
 # Fotos lifestyle para la tienda: toma las elegidas de editadas/ (privada), las achica,
 # les saca los datos de la cámara y arma web/data/lifestyle.js.
 # Uso: python disenos/lifestyle/preparar.py
-import json, os
+import glob, json, os
 from PIL import Image, ImageOps, ImageStat
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -35,6 +35,19 @@ def corregir(im, caja):
     k = [min(2.2, 200 / m) for m in medio]
     return im.point([min(255, int(v * k[c])) for c in range(3) for v in range(256)])
 
+# Solo para la página Nosotros (no salen en Lifestyle ni en las fichas)
+NOSOTROS = [8398, 8508, 8345, 8392, 8497, 8165, 8139, 8437, 8242, 8136]
+
+
+def guardar(im, n):
+    for lado, suf in ((1500, ''), (760, '-s')):
+        c = im.copy()
+        c.thumbnail((lado, lado), Image.LANCZOS)
+        c.save(os.path.join(SALIDA, '%d%s.jpg' % (n, suf)), quality=80, optimize=True, progressive=True)
+        if not suf:
+            tam = c.size
+    return tam
+
 
 os.makedirs(SALIDA, exist_ok=True)
 fotos = {}
@@ -48,18 +61,16 @@ for carpeta, pid, colores in ELEGIDAS:
             if n in RECORTE:
                 a, b, c2, d = RECORTE[n]
                 im = im.crop((int(a * im.width), int(b * im.height), int(c2 * im.width), int(d * im.height)))
-            for lado, suf in ((1500, ''), (760, '-s')):
-                c = im.copy()
-                c.thumbnail((lado, lado), Image.LANCZOS)
-                c.save(os.path.join(SALIDA, '%d%s.jpg' % (n, suf)), quality=80, optimize=True, progressive=True)
-                if not suf:
-                    w, h = c.size
+            w, h = guardar(im, n)
             fotos[n] = {'id': n, 'p': pid, 'color': color, 'w': w, 'h': h}
             if n in MUJER + AMBOS:
                 fotos[n]['m'] = 'ambos' if n in AMBOS else 'mujer'
             if n in PORTADA:
                 fotos[n]['top'] = PORTADA.index(n) + 1
-usadas = {'%d%s.jpg' % (n, s) for n in fotos for s in ('', '-s')}
+for n in NOSOTROS:
+    f = glob.glob(os.path.join(RAIZ, 'editadas', '*', 'DSC0%d.jpg' % n))[0]
+    guardar(ImageOps.exif_transpose(Image.open(f)).convert('RGB'), n)
+usadas = {'%d%s.jpg' % (n, s) for n in list(fotos) + NOSOTROS for s in ('', '-s')}
 for f in os.listdir(SALIDA):
     if f not in usadas:
         os.remove(os.path.join(SALIDA, f))

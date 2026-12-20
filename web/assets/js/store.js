@@ -140,6 +140,9 @@
     if (h) {
       var cats = D ? D.config.categories : {};
       var free = D && D.config.freeShippingFrom;
+      // menú en el que está el cliente (en una ficha, la categoría del producto)
+      var ficha = /producto/.test(location.pathname) && D ? D.products.filter(function (p) { return p.id === params.get('id'); })[0] : null;
+      var aqui = ficha ? ficha.type : params.get('cat');
       h.innerHTML =
         (D && D.config.dropNote ? '<div class="notice">' + esc(D.config.dropNote) + '</div>' : '') +
         '<header class="head"><div class="wrap head-row">' +
@@ -149,8 +152,9 @@
         '<a class="icon-link" href="https://www.instagram.com/the.whitehilux/" target="_blank" rel="noopener" aria-label="Instagram">' + ICON.ig + '<span class="label">Instagram</span></a>' +
         '<a class="icon-link" href="carrito.html" aria-label="Carrito">' + ICON.cart + '<span class="label">Carrito</span><span class="badge" id="cart-count" hidden>0</span></a>' +
         '</div></div><nav class="wrap cats" aria-label="Categorías"><a href="index.html"' + (document.getElementById('productos') && !params.get('cat') && !params.get('q') && !params.get('estado') ? ' aria-current="page"' : '') + '>Todo</a>' +
-        Object.keys(cats).map(function (k) { return '<a href="index.html?cat=' + k + '"' + (k === 'polera' ? ' class="cat-top"' : '') + (params.get('cat') === k ? ' aria-current="page"' : '') + '>' + esc(cats[k]) + '</a>'; }).join('') +
-        '<a href="lifestyle.html"' + (/lifestyle/.test(location.pathname) ? ' aria-current="page"' : '') + '>Lifestyle</a><a href="nosotros.html"' + (/nosotros/.test(location.pathname) ? ' aria-current="page"' : '') + '>Nosotros</a><a href="seguimiento.html"' + (/seguimiento/.test(location.pathname) ? ' aria-current="page"' : '') + '>Sigue tu pedido</a><span class="spacer"></span>' + (free ? '<span class="ship-note">Envío a todo Chile</span>' : '') +
+        Object.keys(cats).map(function (k) { return '<a href="index.html?cat=' + k + '"' + (aqui === k ? ' aria-current="page"' : '') + '>' + esc(cats[k]) + '</a>' +
+          (k === 'neumaticos' ? '<a href="lifestyle.html"' + (/lifestyle/.test(location.pathname) ? ' aria-current="page"' : '') + '>Lifestyle</a>' : ''); }).join('') + // Lifestyle va después de Neumáticos
+        '<a href="nosotros.html"' + (/nosotros/.test(location.pathname) ? ' aria-current="page"' : '') + '>Nosotros</a><a href="seguimiento.html"' + (/seguimiento/.test(location.pathname) ? ' aria-current="page"' : '') + '>Sigue tu pedido</a><span class="spacer"></span>' + (free ? '<span class="ship-note">Envío a todo Chile</span>' : '') +
         '</nav><div class="stripes"></div></header>';
     }
     var f = document.getElementById('site-footer');
@@ -167,6 +171,9 @@
         '</div><div class="wrap foot-bottom"><span>© The White Hilux</span><span>Pagos procesados por Mercado Pago · Hilux es marca de Toyota; no estamos afiliados</span></div></footer>';
     }
     updateBadge();
+    // en el celular el menú se desliza: deja a la vista el menú actual
+    var nav = h && h.querySelector('.cats'), act = nav && nav.querySelector('[aria-current]');
+    if (act && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += act.getBoundingClientRect().left - nav.getBoundingClientRect().left - 60;
     renderWhatsApp();
   }
 
