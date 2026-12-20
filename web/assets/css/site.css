@@ -478,10 +478,10 @@ mark.falta { background: #FFE08A; color: #6b4a00; padding: 0 4px; border-radius:
 .stock.last::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #EA580C; margin-right: 7px; vertical-align: 1px; animation: twh-pulso 1.4s ease-in-out infinite; }
 @keyframes twh-pulso { 50% { opacity: .35; } }
 /* Texto para buscadores al final del listado */
-.seo-text { margin: 34px 0 10px; padding: 20px 22px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--muted); font-size: 14px; line-height: 1.6; }
-.seo-text h2 { margin: 0 0 6px; font-size: 17px; color: var(--text); }
-.seo-text p { margin: 6px 0 0; }
-.seo-text b { color: var(--text); font-weight: 600; }
+.seo-text { margin: 40px 0 22px; padding-top: 16px; border-top: 1px solid var(--line); color: #6B6B65; font-size: 13px; line-height: 1.55; }
+.seo-text h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: inherit; }
+.seo-text p { margin: 2px 0 0; max-width: 120ch; }
+.seo-text b { font-weight: inherit; }
 /* Con filtro, el texto general no se muestra mientras carga (se reemplaza por el de la categoría) */
 html.filtered .seo-text:not(.seo-on) { display: none; }
 /* Ficha: la foto queda siempre dentro de su cuadro (en Safari del iPhone crecía y tapaba las miniaturas) */
