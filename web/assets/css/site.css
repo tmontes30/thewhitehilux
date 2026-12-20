@@ -536,6 +536,7 @@ html.pop-open { overflow: hidden; }
 .lf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .lf-head h2 { margin: 2px 0 0; font-family: var(--display); font-size: clamp(26px, 3.4vw, 42px); line-height: 1; font-style: italic; text-transform: uppercase; }
 .lf-head .btn { width: auto; flex: none; }
+.lf-tcel { display: none; }
 .lf-sub { margin: 10px 0 0; max-width: 56ch; font-size: 16px; color: rgba(242, 240, 232, .78); }
 .lf-btns { display: flex; gap: 10px; flex: none; }
 .lf-linea { border: 1px solid rgba(242, 240, 232, .45); color: var(--cream); background: transparent; }
@@ -573,15 +574,15 @@ html.lf-open { overflow: hidden; }
 .lf-bar .price, .lf-bar .price * { color: #fff; }
 .lf-bar .btn { width: auto; flex: none; }
 @media (max-width: 760px) {
-  .lf-sec { padding: 20px 0 50px; }
-  .lf-head { display: block; margin-bottom: 14px; }
-  .lf-head h2 { font-size: 28px; }
-  .lf-sub { font-size: 14.5px; margin-top: 8px; }
-  .lf-btns { margin-top: 14px; }
-  .lf-btns .btn { flex: 1; }
+  .lf-sec { padding: 12px 0 44px; }
+  .lf-head { align-items: center; margin-bottom: 10px; gap: 12px; }
+  .lf-head .eyebrow, .lf-sub, .lf-tpc { display: none; }
+  .lf-head h2 { margin: 0; }
+  .lf-tcel { display: block; width: min(196px, 50vw); height: auto; }
+  #hero .lf-linea { display: none; }
   .lf-tira { min-height: 340px; }
   .lf-tira .lf-foto { height: 340px; }
-  .lf-head .btn { padding-inline: 14px; }
+  .lf-head .btn { padding-inline: 14px; font-size: 14px; min-height: 42px; }
   .lf-foto span { font-size: 12px; left: 7px; bottom: 9px; padding: 5px 8px; }
   .lf-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
   .lf-chips::-webkit-scrollbar { display: none; }
