@@ -536,7 +536,8 @@ html.pop-open { overflow: hidden; }
 .lf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .lf-head h2 { margin: 2px 0 0; font-family: var(--display); font-size: clamp(26px, 3.4vw, 42px); line-height: 1; font-style: italic; text-transform: uppercase; }
 .lf-head .btn { width: auto; flex: none; }
-.lf-tcel { display: none; }
+.lf-titulo { display: block; width: 400px; max-width: 100%; height: auto; }
+.lf-hero .lf-titulo { width: 460px; }
 .lf-sub { margin: 10px 0 0; max-width: 56ch; font-size: 16px; color: rgba(242, 240, 232, .78); }
 .lf-btns { display: flex; gap: 10px; flex: none; }
 .lf-linea { border: 1px solid rgba(242, 240, 232, .45); color: var(--cream); background: transparent; }
@@ -576,9 +577,10 @@ html.lf-open { overflow: hidden; }
 @media (max-width: 760px) {
   .lf-sec { padding: 12px 0 44px; }
   .lf-head { align-items: center; margin-bottom: 10px; gap: 12px; }
-  .lf-head .eyebrow, .lf-sub, .lf-tpc { display: none; }
+  .lf-sub { display: none; }
   .lf-head h2 { margin: 0; }
-  .lf-tcel { display: block; width: min(196px, 50vw); height: auto; }
+  .lf-titulo { width: min(196px, 50vw); }
+  .lf-hero .lf-titulo { width: 250px; }
   #hero .lf-linea { display: none; }
   .lf-tira { min-height: 340px; }
   .lf-tira .lf-foto { height: 340px; }
