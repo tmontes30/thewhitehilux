@@ -155,7 +155,9 @@
     var r = zone ? C.promiseRange(new Date(), zone, data.settings, { weekend: C.weekendPickup(c, pv) }) : null;
     $('eta').innerHTML = !r ? '' : retiro
       ? 'Retiro gratis <b>' + C.dayWord(r.to) + '</b>' + (pickupVal() ? ' en ' + TWH.esc(pickupVal().split(' (')[0]) : '') + '.'
-      : 'Llega <b>' + C.rangeText(r) + '</b>, si pagas hoy.';
+      : 'Llega <b>' + C.rangeText(r) + '</b>, si pagas hoy.' +
+        // aviso de temporada (Navidad, etc.; panel → Ajustes): solo bajo la fecha del despacho
+        (C.seasonNotice(data.settings) ? '<small class="eta-nota">' + TWH.esc(C.seasonNotice(data.settings)) + '</small>' : '');
     $('pay').disabled = problems > 0;
   }
 

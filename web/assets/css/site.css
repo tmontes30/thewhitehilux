@@ -688,3 +688,6 @@ html.lf-open { overflow: hidden; }
   .gallery-wall { columns: 2; column-gap: 8px; }
   .gallery-wall a { margin-bottom: 8px; }
 }
+
+/* Aviso de temporada bajo la fecha de llegada en el carrito */
+.eta-nota { display: block; margin-top: 4px; font-size: .9em; font-weight: 500; color: #b45309; }
