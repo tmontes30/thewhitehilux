@@ -104,6 +104,17 @@ test('retiro en Los Trapenses también sábado y domingo', () => {
 });
 
 test('textos de fechas', () => {
+  // Temporada especial: compras hasta el 24-12 se entregan desde el 28-12 (despacho y retiro); desde el 25 vuelve lo normal
+  const nav = C.mergeCatalog({ config: { temporada: { entregaDesde: '2026-12-28', entregaHasta: '2026-12-24', aviso: 'Navidad', avisoHasta: '2026-12-24' } }, products: [] }, null).settings;
+  assert.deepStrictEqual(C.promiseRange('2026-12-20', 'rm', nav), { from: '2026-12-28', to: '2026-12-29' });
+  assert.deepStrictEqual(C.promiseRange('2026-12-21', 'regiones', nav), { from: '2026-12-29', to: '2026-12-30' }); // lo normal ya es después del 28
+  assert.deepStrictEqual(C.promiseRange('2026-12-21', 'retiro', nav, { weekend: true }), { from: '2026-12-28', to: '2026-12-28' });
+  assert.deepStrictEqual(C.bestPickup(new Date('2026-12-21T09:00:00Z'), nav, { pickupPoints: ['A', 'B'], pickupWeekend: ['A'] }).date, '2026-12-28');
+  assert.deepStrictEqual(C.promiseRange('2026-12-25', 'retiro', nav, { weekend: true }), { from: '2026-12-26', to: '2026-12-26' });
+  assert.strictEqual(C.seasonNotice(nav, '2026-12-24'), 'Navidad');
+  assert.strictEqual(C.seasonNotice(nav, '2026-12-25'), '');
+  const apagado = C.mergeCatalog({ config: { temporada: { entregaDesde: '2026-12-28', entregaHasta: '2026-12-24' } }, products: [] }, { settings: { entregaDesde: '', entregaHasta: '', aviso: '', avisoHasta: '' } }).settings;
+  assert.deepStrictEqual(C.promiseRange('2026-12-21', 'rm', apagado), { from: '2026-12-24', to: '2026-12-28' }); // el panel lo apagó
   assert.strictEqual(C.rangeText({ from: '2026-11-24', to: '2026-11-25' }), 'entre el martes 24 y el miércoles 25 de noviembre');
   assert.strictEqual(C.rangeText({ from: '2026-11-30', to: '2026-12-01' }), 'entre el lunes 30 de noviembre y el martes 1 de diciembre');
   assert.strictEqual(C.dayWord('2026-11-18', '2026-11-18'), 'hoy');

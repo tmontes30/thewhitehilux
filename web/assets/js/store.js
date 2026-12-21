@@ -167,6 +167,11 @@
         '</div><div class="wrap foot-bottom"><span>© The White Hilux</span><span>Pagos procesados por Mercado Pago · Hilux es marca de Toyota; no estamos afiliados</span></div></footer>';
     }
     updateBadge();
+    // aviso de temporada (Navidad, etc.) arriba de la tienda: se configura en el panel → Ajustes
+    if (h && D && !D.config.dropNote) loadData().then(function (d) {
+      var txt = window.TWHCore.seasonNotice(d.settings);
+      if (txt && !h.querySelector('.notice')) h.insertAdjacentHTML('afterbegin', '<div class="notice" role="status">' + esc(txt) + '</div>');
+    });
     // en el celular el menú se desliza: deja a la vista el menú actual
     var nav = h && h.querySelector('.cats'), act = nav && nav.querySelector('[aria-current]');
     if (act && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += act.getBoundingClientRect().left - nav.getBoundingClientRect().left - 60;

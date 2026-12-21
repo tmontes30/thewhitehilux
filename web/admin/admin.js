@@ -1308,12 +1308,18 @@ function renderSettings() {
   $('s-cutoff').value = s.pickupCutoff;
   $('s-alert').value = s.alertDays;
   $('s-holidays').value = s.holidays.join('\n');
+  $('s-desde').value = s.entregaDesde;
+  $('s-hasta').value = s.entregaHasta;
+  $('s-aviso').value = s.aviso;
+  $('s-aviso-hasta').value = s.avisoHasta;
 }
 $('settings').addEventListener('submit', async (e) => {
   e.preventDefault();
   const holidays = $('s-holidays').value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
   const bad = holidays.filter((h) => !/^\d{4}-\d{2}-\d{2}$/.test(h));
   if (bad.length) return toast('Fechas con formato incorrecto: ' + bad.join(', '), true);
+  if (!$('s-desde').value !== !$('s-hasta').value) return toast('Temporada especial: completa las dos fechas de entrega (o deja ambas vacías).', true);
+  if ($('s-aviso').value.trim() && !$('s-aviso-hasta').value) return toast('Temporada especial: elige hasta cuándo se muestra el aviso.', true);
   try {
     await updateDoc(CATALOG, 'settings', {
       deliveryDaysRM: Math.max(0, Math.floor(Number($('s-rm').value) || 0)),
@@ -1322,6 +1328,10 @@ $('settings').addEventListener('submit', async (e) => {
       rangeDays: Math.max(0, Math.floor(Number($('s-range').value) || 0)),
       pickupCutoff: /^\d{2}:\d{2}$/.test($('s-cutoff').value) ? $('s-cutoff').value : C.DEFAULT_SETTINGS.pickupCutoff,
       holidays: [...new Set(holidays)].sort(),
+      entregaDesde: $('s-desde').value || '',
+      entregaHasta: $('s-hasta').value || '',
+      aviso: $('s-aviso').value.trim().slice(0, 200),
+      avisoHasta: $('s-aviso-hasta').value || '',
     });
     $('s-saved').hidden = false;
     setTimeout(() => ($('s-saved').hidden = true), 2500);

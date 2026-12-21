@@ -121,6 +121,13 @@
       pickupCutoff: /^([01]\d|2[0-3]):[0-5]\d$/.test(s.pickupCutoff || '') ? s.pickupCutoff : DEFAULT_SETTINGS.pickupCutoff,
       holidays: Array.isArray(s.holidays) ? s.holidays.slice() : FERIADOS_CL.slice()
     };
+    // Temporada especial (Navidad, etc.): lo del panel manda; si nunca se guardó, lo de catalog.js
+    var t = (base.config && base.config.temporada) || {};
+    ['entregaDesde', 'entregaHasta', 'avisoHasta'].forEach(function (k) {
+      var v = k in s ? s[k] : t[k];
+      data.settings[k] = /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+    });
+    data.settings.aviso = String(('aviso' in s ? s.aviso : t.aviso) || '').slice(0, 200);
     return data;
   }
   function posInt(v, d) { v = Number(v); return Number.isInteger(v) && v >= 0 && v < 100 ? v : d; }
@@ -211,11 +218,15 @@
     var pts = (config && config.pickupPoints) || [''];
     var best = null, points = [];
     pts.forEach(function (pt) {
-      var d = pickupDate(date, settings, weekendPickup(config, pt));
+      var d = promiseRange(date, 'retiro', settings, { weekend: weekendPickup(config, pt) }).from;
       if (!best || d < best) { best = d; points = [pt]; } else if (d === best) points.push(pt);
     });
     return { date: best, points: points };
   }
+  // Temporada especial: primer día posible de entrega para una compra hecha el día `day` ('' = sin cambio)
+  function minDelivery(s, day) { return s.entregaDesde && s.entregaHasta && day <= s.entregaHasta ? s.entregaDesde : ''; }
+  // Aviso de la temporada que se muestra arriba de la tienda ('' = ninguno)
+  function seasonNotice(s, today) { s = s || {}; return s.aviso && s.avisoHasta && (today || todayCL()) <= s.avisoHasta ? s.aviso : ''; }
   // Rango de entrega { from, to } para un pago hecho en `date` (Date) o el día `date` ('AAAA-MM-DD').
   // opts.weekend: retiro en un punto que atiende fines de semana.
   function promiseRange(date, zone, settings, opts) {
@@ -223,10 +234,14 @@
     if (zone === 'retiro') {
       var wk = !!(opts && opts.weekend);
       var p = typeof date === 'string' ? nextPickup(date, s.holidays, wk) : pickupDate(date, s, wk);
+      var mp = minDelivery(s, typeof date === 'string' ? date : todayCL(date));
+      if (mp && p < mp) p = pickupOpen(mp, s.holidays, wk) ? mp : nextPickup(mp, s.holidays, wk);
       return { from: p, to: p };
     }
     var day = typeof date === 'string' ? date : todayCL(date);
     var from = addBusinessDays(day, deliveryDaysFor(zone, s), s.holidays);
+    var m = minDelivery(s, day);
+    if (m && from < m) from = isBusinessDay(m, s.holidays) ? m : addBusinessDays(m, 1, s.holidays);
     var rng = s.rangeDays == null ? DEFAULT_SETTINGS.rangeDays : s.rangeDays;
     return { from: from, to: addBusinessDays(from, rng, s.holidays) };
   }
@@ -285,7 +300,7 @@
     mergeCatalog: mergeCatalog, stockKey: stockKey, stockColors: stockColors, stockOf: stockOf, totalStock: totalStock,
     isSoldOut: isSoldOut, isBuyable: isBuyable,
     todayCL: todayCL, addBusinessDays: addBusinessDays, isBusinessDay: isBusinessDay, daysUntil: daysUntil,
-    deliveryDaysFor: deliveryDaysFor, promiseDate: promiseDate, promiseRange: promiseRange, pickupDate: pickupDate, bestPickup: bestPickup, weekendPickup: weekendPickup, timeCL: timeCL,
+    deliveryDaysFor: deliveryDaysFor, promiseDate: promiseDate, promiseRange: promiseRange, minDelivery: minDelivery, seasonNotice: seasonNotice, pickupDate: pickupDate, bestPickup: bestPickup, weekendPickup: weekendPickup, timeCL: timeCL,
     dayName: dayName, dayWord: dayWord, rangeText: rangeText, fulfilledDate: fulfilledDate, onTime: onTime, otd: otd,
     defaultSku: defaultSku, cleanSku: cleanSku, variantSku: variantSku, COLOR_CODE: COLOR_CODE,
     offerApplies: offerApplies, offerPrice: offerPrice, inDates: inDates, orderedImages: orderedImages
