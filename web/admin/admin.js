@@ -2597,7 +2597,7 @@ $('manual-form').addEventListener('change', (e) => {
       if (p) l.price = manual.muestra ? Math.round(costoLinea(l).v) : p.price;
     });
     if (manual.muestra) {
-      if (!$('mv-name').value.trim()) $('mv-name').value = 'Muestra TWH';
+      if (!$('mv-name').value.trim()) $('mv-name').value = DUENO;
       $('mv-ship').value = 'mano';
       $('mv-addr').hidden = true;
       $('mv-status').value = 'entregado';
@@ -2605,7 +2605,7 @@ $('manual-form').addEventListener('change', (e) => {
       $('mv-stock').checked = true;
       const sin = manual.lines.filter((l) => costoLinea(l).src === 'sin');
       if (sin.length) toast('Hay productos sin costo en Compras: quedan a $0, ajusta el precio a mano', true);
-    } else if ($('mv-name').value === 'Muestra TWH') $('mv-name').value = '';
+    } else if ($('mv-name').value === DUENO) $('mv-name').value = '';
     $('mv-lines').innerHTML = manual.lines.map(mLineHtml).join('');
     mTotals();
     return;
@@ -2662,6 +2662,10 @@ function closeManual() {
   document.body.classList.remove('sheet-open');
 }
 let manualSaving = false;
+// Las muestras quedan como venta a nombre del dueño y aparecen en Clientes (así ve qué prendas se llevó)
+const DUENO = 'Tomás Montes';
+// cliente ya guardado con ese nombre (si lo editó en Clientes), para que todas sus muestras caigan en la misma ficha
+const clienteIdDe = (name) => Object.keys(clientesDb).find((k) => normName((clientesDb[k] || {}).name) === normName(name)) || '';
 $('manual-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (manualSaving || !manual) return; // evita crear la venta dos veces con doble clic
@@ -2705,6 +2709,7 @@ $('manual-form').addEventListener('submit', async (e) => {
     mpFee: 0, noEmails: !$('mv-mails').checked,
     ...(!manual.muestra && $('mv-cobro').value === 'no' ? { porCobrar: true, porCobrarDesde: C.todayCL() } : { cobradoDate: paidDate }),
     ...(manual.muestra ? { muestra: true } : {}),
+    ...(clienteIdDe(name) ? { clienteId: clienteIdDe(name) } : {}),
     adminNote: $('mv-note').value.trim().slice(0, 300),
     notifs: [{ at: new Date().toISOString(), kind: manual.muestra ? 'muestra (a precio costo)' : `venta manual (${PAY_METHODS[$('mv-pay').value]})`, channel: 'panel', to: auth.currentUser.email, ok: true, note: '' }],
   };
@@ -3076,7 +3081,7 @@ $('ct-export').addEventListener('click', () => {
 });
 
 // ---------- Clientes: tus clientes reales, con sus datos editables ----------
-// Se arman con los pedidos pagados (tienda y ventas manuales; no las muestras). Un pedido pertenece a un cliente por
+// Se arman con los pedidos pagados (tienda, ventas manuales y muestras, que van a nombre del dueño). Un pedido pertenece a un cliente por
 // o.clienteId (se fija al editar) o, si no tiene, por su nombre (sin tildes ni mayúsculas) o su correo.
 // clientes/{id}: { name, phone, email, instagram, comuna, direccion, notas, updatedMs } — al guardar también se
 // actualizan nombre, teléfono y correo en sus pedidos (así Pedidos, Contactos y los correos usan lo nuevo).
@@ -3094,7 +3099,7 @@ function cliKeyOf(o) {
 function clienteList() {
   const map = new Map();
   const get = (k) => { if (!map.has(k)) map.set(k, { id: k, name: '', phone: '', email: '', instagram: '', comuna: '', direccion: '', notas: '', orders: [], spent: 0, debe: 0, last: '' }); return map.get(k); };
-  orders.filter((o) => (PAID.includes(o.status)) && !o.muestra).forEach((o) => {
+  orders.filter((o) => PAID.includes(o.status)).forEach((o) => {
     const k = cliKeyOf(o);
     if (!k) return;
     const c = get(k), cu = o.customer || {}, sh = o.shipping || {};
@@ -3166,7 +3171,7 @@ function renderClientes() {
       </div>
       ${c.notas ? `<p class="cli-notas">📝 ${esc(c.notas)}</p>` : ''}
       ${c.orders.length ? `<details class="cli-orders"><summary>${plural(c.orders.length, 'compra', 'compras')} · ${money(c.spent)} · última ${fmtDate(c.last)}</summary><ul>${c.orders.map((o) =>
-        `<li><a href="#pedidos" data-cli-order="${esc(o.id)}">${esc(o.id)}</a> · ${fmtDate(o.paidDate || o.createdDate)} · ${money(o.paidAmount != null ? o.paidAmount : o.total)}${porCobrar(o) ? ' <span class="pill red">por cobrar</span>' : ''}<br><small>${(o.lines || []).map((l) => esc(l.qty + ' × ' + l.name + (lineText(l) ? ' (' + lineText(l) + ')' : ''))).join(' · ')}</small></li>`).join('')}</ul></details>` : '<p class="hint">Sin compras todavía.</p>'}
+        `<li><a href="#pedidos" data-cli-order="${esc(o.id)}">${esc(o.id)}</a> · ${fmtDate(o.paidDate || o.createdDate)} · ${money(o.paidAmount != null ? o.paidAmount : o.total)}${porCobrar(o) ? ' <span class="pill red">por cobrar</span>' : ''}${o.muestra ? ' <span class="pill gray">muestra</span>' : ''}<br><small>${(o.lines || []).map((l) => esc(l.qty + ' × ' + l.name + (lineText(l) ? ' (' + lineText(l) + ')' : ''))).join(' · ')}</small></li>`).join('')}</ul></details>` : '<p class="hint">Sin compras todavía.</p>'}
     </article>`;
   }).join('') : '<p class="empty">No hay clientes que coincidan.</p>');
 }
