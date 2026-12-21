@@ -142,7 +142,13 @@ label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(-
 .cat-title { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 10px; }
 
 /* Ajustes */
-.settings { display: grid; gap: 14px; max-width: 720px; }
+.settings { display: grid; gap: 14px; }
+/* Ajustes en el PC: promesa y feriados a la izquierda, calendario de días sin entregas a la derecha */
+.aj-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 1100px) {
+  .aj-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 40px; align-items: start; }
+  .aj-full { grid-column: 1 / -1; }
+}
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 50; max-width: calc(100% - 32px); }

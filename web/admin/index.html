@@ -246,7 +246,8 @@
 
   <!-- AJUSTES -->
   <section id="tab-ajustes" hidden>
-    <form class="card settings" id="settings">
+    <form class="card settings aj-grid" id="settings">
+      <div class="aj-col">
       <h2>Promesa de entrega</h2>
       <p class="hint">Días hábiles desde que se confirma el pago (sin sábados, domingos ni feriados) hasta el <b>primer día</b> del rango. El cliente ve "Llega entre el martes 24 y el miércoles 25". La fecha límite de cada pedido (alertas y OTD) es el <b>último día</b> del rango.</p>
       <div class="grid3">
@@ -260,7 +261,10 @@
         <span></span>
       </div>
       <p class="hint">Retiro gratis en Las Condes o Lo Barnechea: si pagan antes de la hora de corte (día hábil) se retira ese mismo día; si no, el día hábil siguiente. La hora no se muestra en la tienda: el cliente solo ve "Retiro gratis hoy" o "mañana".</p>
-      <h2 style="margin-top:22px">Días sin entregas (Navidad, vacaciones…)</h2>
+      <label>Feriados (uno por línea, AAAA-MM-DD)<textarea id="s-holidays" rows="8"></textarea></label>
+      </div>
+      <div class="aj-col">
+      <h2>Días sin entregas (Navidad, vacaciones…)</h2>
       <p class="hint">Toca en el calendario los días en que <b>no entregas</b>. Si a un cliente le toca uno de esos días, la tienda le promete el siguiente día con entregas. Abajo ves lo que verá quien compre hoy.</p>
       <div class="pz-modo" role="group" aria-label="Qué marcar">
         <span>Al tocar un día, marcar sin:</span>
@@ -273,8 +277,8 @@
       <p class="pz-ley"><span class="d nd">🚚</span> sin envío a domicilio · <span class="d nr">📍</span> sin retiro · <span class="d nd nr">🚚📍</span> sin los dos · <span class="d fer">25</span> feriado</p>
       <div id="pz-resumen" class="pz-resumen"></div>
       <label>Aviso en el carrito <small class="hint">(sale solo a quien se le corrió la fecha por estos días)</small><input id="s-aviso" maxlength="200" placeholder="Ej: Tiempos de entrega extendidos por la venta de Navidad."></label>
-      <label>Feriados (uno por línea, AAAA-MM-DD)<textarea id="s-holidays" rows="8"></textarea></label>
-      <div class="actions"><button class="btn primary" type="submit">Guardar ajustes</button><span class="saved" id="s-saved" hidden>Guardado ✓</span></div>
+      </div>
+      <div class="actions aj-full"><button class="btn primary" type="submit">Guardar ajustes</button><span class="saved" id="s-saved" hidden>Guardado ✓</span></div>
     </form>
     <div class="card settings" id="push-card">
       <h2>Notificaciones en el celular</h2>
