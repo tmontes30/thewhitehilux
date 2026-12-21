@@ -4,6 +4,8 @@
 //   ej: node disenos/pedido/stickers.js 5 12 40 21          (números de la hoja _todos.png)
 //   --cm = lado más largo del sticker terminado (por defecto 10, igual al sticker de la tienda)
 //   --borde = borde negro alrededor del logo, en mm (por defecto 3)
+//   <número>:cuadrado = corte recto (rectángulo con puntas redondeadas) en vez de seguir la forma del logo
+//   ej: node disenos/pedido/stickers.js 5 12:cuadrado 40 21:cuadrado
 // Sale en pedido-proveedor/stickers/<fecha>/ (carpeta privada): un SVG y un PDF por sticker a tamaño real,
 // una hoja con todos (vista previa), una guía para el proveedor y un ZIP con todo.
 const fs = require('fs');
@@ -14,7 +16,7 @@ const { contornos } = require('./contornos');
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((x) => x.startsWith('--' + k + '=')); return a ? Number(a.split('=')[1]) : d; };
-const CM = opt('cm', 10), BORDE = opt('borde', 3), CIERRE = 9; // mm: une islas cercanas y suaviza las entradas entre letras para que el sticker sea una sola pieza
+const CM = opt('cm', 10), BORDE = opt('borde', 3), RADIO = 2, CIERRE = 9; // RADIO: puntas del corte recto (mm); // mm: une islas cercanas y suaviza las entradas entre letras para que el sticker sea una sola pieza
 const FONDO = '#000000', CORTE = '#EC008C';
 const pedidos = args.filter((x) => !x.startsWith('--'));
 if (!pedidos.length) { console.log('Uso: node disenos/pedido/stickers.js <logo|número> [...] [--cm=10] [--borde=3]'); process.exit(1); }
@@ -24,10 +26,11 @@ global.window = {};
 require(path.join(ROOT, 'disenos', 'configurador', 'datos.js'));
 const LOGOS = window.TWH_CFG.logos;
 const C = require(path.join(ROOT, 'web', 'assets', 'js', 'core.js'));
-const logos = pedidos.map((x) => {
+const logos = pedidos.map((pedido) => {
+  const [x, forma] = pedido.split(':');
   const m = /^\d+$/.test(x) ? LOGOS.find((l) => l.num === Number(x)) : LOGOS.find((l) => l.id === x);
   if (!m) { console.log('No existe el logo "' + x + '" (ver disenos/configurador/datos.js)'); process.exit(1); }
-  return m;
+  return Object.assign({}, m, { cuadrado: /^(c|cuadrado|recto)$/i.test(forma || '') });
 });
 
 const OUT = path.join(ROOT, 'pedido-proveedor', 'stickers', C.todayCL());
@@ -78,6 +81,12 @@ const nombreArchivo = (m) => `sticker-${String(m.num).padStart(2, '0')}-${m.id}`
         });
         return lleno;
       };
+      if (o.cuadrado) {
+        // corte recto: rectángulo alrededor del logo con el mismo borde y puntas redondeadas
+        const r = new paper.Path.Rectangle({ rectangle: u.bounds.expand(2 * o.borde * o.k), radius: o.radio * o.k, insert: false });
+        const b = r.bounds;
+        return { d: r.pathData, islas: 1, bx: b.x, by: b.y, bw: b.width, bh: b.height, logo: document.querySelector('svg').innerHTML };
+      }
       let s = exteriores(u);
       // cierre: agranda de más y vuelve a achicar (une piezas sueltas y suaviza entrantes), y luego queda el borde
       s = PaperOffset.offset(s, (o.borde + o.cierre) * o.k, { join: 'round', insert: false });
@@ -87,7 +96,7 @@ const nombreArchivo = (m) => `sticker-${String(m.num).padStart(2, '0')}-${m.id}`
       const islas = s.children ? s.children.length : 1;
       const b = s.bounds;
       return { d: s.pathData, islas, bx: b.x, by: b.y, bw: b.width, bh: b.height, logo: document.querySelector('svg').innerHTML };
-    }, { k, borde: BORDE, cierre: CIERRE });
+    }, { k, borde: BORDE, cierre: CIERRE, radio: RADIO, cuadrado: m.cuadrado });
     if (res.islas > 1) console.log('⚠', m.id, 'quedó en', res.islas, 'piezas: revisar');
 
     const wmm = res.bw / k, hmm = res.bh / k;
@@ -104,12 +113,12 @@ const nombreArchivo = (m) => `sticker-${String(m.num).padStart(2, '0')}-${m.id}`
     await page.setContent(`<!doctype html><html><head><style>@page{size:${wmm}mm ${hmm}mm;margin:0}html,body{margin:0;background:transparent}svg{display:block}</style></head><body>${svg}</body></html>`);
     await page.pdf({ path: path.join(OUT, base + '.pdf'), width: `${wmm}mm`, height: `${hmm}mm`, printBackground: false, margin: { top: 0, bottom: 0, left: 0, right: 0 }, pageRanges: '1' });
     hechos.push({ m, base, svg, wmm, hmm });
-    console.log(`✓ ${base}  ${(wmm / 10).toFixed(1)} × ${(hmm / 10).toFixed(1)} cm`);
+    console.log(`✓ ${base}  ${(wmm / 10).toFixed(1)} × ${(hmm / 10).toFixed(1)} cm · ${m.cuadrado ? "corte recto" : "corte al contorno"}`);
   }
 
   // Hoja con todos (vista previa para el proveedor y para revisar) + guía
   const fila = hechos.map((s) => `<figure><div class="pz" style="width:${s.wmm}mm;height:${s.hmm}mm">${s.svg}</div>
-    <figcaption><b>${s.m.num} · ${limpio(s.m.name)}</b><br>${(s.wmm / 10).toFixed(1)} × ${(s.hmm / 10).toFixed(1)} cm · archivo ${s.base}.pdf / .svg</figcaption></figure>`).join('');
+    <figcaption><b>${s.m.num} · ${limpio(s.m.name)}</b><br>${(s.wmm / 10).toFixed(1)} × ${(s.hmm / 10).toFixed(1)} cm · ${s.m.cuadrado ? 'corte recto' : 'corte al contorno'} · archivo ${s.base}.pdf / .svg</figcaption></figure>`).join('');
   const guia = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Stickers TWH</title><style>
     @page{size:A4;margin:12mm} body{font-family:Segoe UI,Arial,sans-serif;color:#1b1c1a;margin:0}
     h1{font-size:20px;margin:0 0 4px} p,li{font-size:12.5px;line-height:1.45;margin:4px 0}
@@ -120,7 +129,7 @@ const nombreArchivo = (m) => `sticker-${String(m.num).padStart(2, '0')}-${m.id}`
     <p>${hechos.length} diseños · vinilo troquelado · <b>${CM} cm</b> el lado más largo (tamaño real en esta hoja).</p>
     <ul>
       <li>Cada sticker viene en su propio PDF y SVG a tamaño real, <b>todo en contornos</b> (sin tipografías).</li>
-      <li>Capas del SVG: <b>Fondo</b> (negro ${FONDO}, sigue la forma del logo con ${BORDE} mm de borde), <b>Arte</b> (el logo) y <b>CutContour</b>.</li>
+      <li>Capas del SVG: <b>Fondo</b> (negro ${FONDO}, con ${BORDE} mm de borde alrededor del logo: "corte al contorno" sigue la forma del logo; "corte recto" es un rectángulo con puntas redondeadas de ${RADIO} mm), <b>Arte</b> (el logo) y <b>CutContour</b>.</li>
       <li><b>Línea de corte</b>: trazo magenta ${CORTE} de 0,25 mm, capa/trazo "CutContour". <b>No se imprime</b>: es solo el troquel (mismo contorno que el fondo negro).</li>
       <li>Cantidad: la que acordemos por diseño.</li>
     </ul>
