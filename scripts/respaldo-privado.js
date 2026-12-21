@@ -40,6 +40,12 @@ if (!process.argv.includes('--sin-datos')) {
 console.log('2) Memoria de Claude…');
 copiarMemoria();
 console.log('3) Subiendo al repo privado de GitHub…');
+// el git privado solo mira lo que se agrega a mano (las RUTAS): el resto de la carpeta es del repo público
+fs.mkdirSync(path.join(GITDIR, 'info'), { recursive: true });
+fs.writeFileSync(path.join(GITDIR, 'info', 'exclude'), '*\n');
+// el repo es privado: usa la sesión de GitHub CLI (gh auth login), no la clave guardada en Windows
+execFileSync('git', ['--git-dir=' + GITDIR, 'config', '--replace-all', 'credential.https://github.com.helper', '']);
+execFileSync('git', ['--git-dir=' + GITDIR, 'config', '--add', 'credential.https://github.com.helper', '!gh auth git-credential']);
 const rutas = RUTAS.filter((r) => fs.existsSync(path.join(RAIZ, r)));
 git('add', '-f', '-A', '--', ...rutas, ...NUNCA);
 if (git('ls-files', '--', '.env').trim()) throw new Error('el .env quedó agregado: no se sube nada');

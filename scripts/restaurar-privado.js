@@ -11,11 +11,19 @@ const run = (cmd, args, opts) => execFileSync(cmd, args, Object.assign({ cwd: RA
 
 if (!fs.existsSync(GITDIR)) {
   console.log('1) Bajando el respaldo privado (puede tardar: son las fotos)…');
-  run('git', ['clone', '--bare', REPO, GITDIR]);
+  // el repo es privado: usa la sesión de GitHub CLI (gh auth login)
+  const GH = ['-c', 'credential.https://github.com.helper=', '-c', 'credential.https://github.com.helper=!gh auth git-credential'];
+  run('git', [...GH, 'clone', '--bare', REPO, GITDIR]);
+  run('git', ['--git-dir=' + GITDIR, 'config', '--replace-all', 'credential.https://github.com.helper', '']);
+  run('git', ['--git-dir=' + GITDIR, 'config', '--add', 'credential.https://github.com.helper', '!gh auth git-credential']);
+  run('git', ['--git-dir=' + GITDIR, 'config', 'remote.origin.fetch', '+refs/heads/*:refs/remotes/origin/*']);
   run('git', ['--git-dir=' + GITDIR, 'config', 'core.bare', 'false']);
   run('git', ['--git-dir=' + GITDIR, 'config', 'core.autocrlf', 'false']);
   run('git', ['--git-dir=' + GITDIR, '--work-tree=' + RAIZ, 'checkout', '-f', 'main', '--', '.']);
   run('git', ['--git-dir=' + GITDIR, '--work-tree=' + RAIZ, 'reset', '-q']);
+  // el git privado solo mira lo que se agrega a mano (las RUTAS): el resto de la carpeta es del repo público
+  fs.mkdirSync(path.join(GITDIR, 'info'), { recursive: true });
+  fs.writeFileSync(path.join(GITDIR, 'info', 'exclude'), '*\n');
 } else console.log('1) .git-privado ya existe: no se vuelve a bajar.');
 
 if (!fs.existsSync(path.join(RAIZ, '.env'))) {
