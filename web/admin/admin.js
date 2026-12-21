@@ -1364,7 +1364,7 @@ function renderPausa() {
     (pz.dirty ? '<p class="pz-sin">Cambios sin guardar: toca <b>Guardar ajustes</b>.</p>' : '') +
     (pz.despacho.size || pz.retiro.size ? '<button type="button" class="link" id="pz-limpiar">Quitar todos los días marcados</button>' : '');
 }
-let pzPaint = null; // en el PC se puede arrastrar el mouse para marcar varios días
+// Tocar un día lo marca; tocarlo de nuevo lo desmarca (de a uno)
 function pzToggle(ymd, on) {
   const sets = pz.modo === 'ambos' ? [pz.despacho, pz.retiro] : [pz[pz.modo]];
   if (on == null) on = !sets.every((s) => s.has(ymd));
@@ -1379,23 +1379,8 @@ $('settings').addEventListener('click', (e) => {
   if (nav) { pz.mes = Math.max(0, Math.min(10, pz.mes + Number(nav.dataset.pzMes))); renderPausa(); return; }
   if (e.target.closest('#pz-limpiar')) { pz.despacho.clear(); pz.retiro.clear(); pz.dirty = true; renderPausa(); return; }
   const d = e.target.closest('[data-pz-dia]');
-  if (d && !pz.mouse) { pzToggle(d.dataset.pzDia); renderPausa(); } // celular y teclado (con mouse se marca al apretar)
+  if (d && !d.disabled) { pzToggle(d.dataset.pzDia); renderPausa(); }
 });
-$('settings').addEventListener('pointerdown', (e) => {
-  pz.mouse = e.pointerType === 'mouse';
-  const d = e.target.closest('[data-pz-dia]');
-  if (!pz.mouse || !d || d.disabled) return;
-  e.preventDefault();
-  pzPaint = pzToggle(d.dataset.pzDia);
-  renderPausa();
-});
-$('settings').addEventListener('pointerover', (e) => {
-  if (pzPaint == null || e.pointerType !== 'mouse') return;
-  const d = e.target.closest('[data-pz-dia]');
-  if (d && !d.disabled) { pzToggle(d.dataset.pzDia, pzPaint); renderPausa(); }
-});
-window.addEventListener('pointerup', () => (pzPaint = null));
-$('settings').addEventListener('keydown', () => (pz.mouse = false));
 $('settings').addEventListener('submit', async (e) => {
   e.preventDefault();
   const holidays = $('s-holidays').value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
