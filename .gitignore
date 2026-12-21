@@ -27,3 +27,8 @@ pedido-proveedor/
 disenos/neumaticos/todos-neumas.*
 /editadas/
 /respaldos/
+
+# Respaldo privado (repo PRIVADO aparte, ver CLAUDE.md §15): nunca al repo público
+/.git-privado/
+/claude-memoria/
+/PRIVADO.md

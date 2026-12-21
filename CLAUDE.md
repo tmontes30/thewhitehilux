@@ -6,7 +6,8 @@ Marca de ropa lifestyle 4x4 / off road **The White Hilux (TWH)** (Instagram @the
 - **Backend:** **Firebase** proyecto `the-white-hilux` (Firestore nam5, login Google para el panel, Cloud Functions gen2 en `southamerica-east1`; el trigger `correoEstado` en `us-central1` porque Firestore está en nam5). Plan Blaze con presupuestos de alerta.
 - **Pagos:** Mercado Pago **Checkout Pro vía API de Orders** (producción, cuenta del dueño). **Correos:** Resend. **Notificaciones:** Web Push al panel (PWA en el iPhone).
 - **Panel de admin:** `/admin/` (solo el correo admin de `firestore.rules` y `firebase-config.js`).
-- Estado al 2026-11-27: tienda en producción (ventas reales), 22 productos (10 poleras, 3 polerones, 5 jockeys, 1 sticker con 51 diseños, 3 neumáticos a cotizar), 51 logos. Carrito abandonado + pestaña Contactos (§12).
+- Estado al 2026-12-20: tienda en producción (ventas reales), 22 productos (10 poleras, 3 polerones, 5 jockeys, 1 sticker con 51 diseños, 3 neumáticos a cotizar), 51 logos, 44 fotos lifestyle reales (§14). Carrito abandonado + Contactos (§12), popup 10% (§13), días sin entregas (§2), respaldo privado en GitHub (§15).
+- **Este archivo es PÚBLICO** (está en el repo público): nada confidencial aquí (costos, ventas, datos de clientes, claves). Lo privado va en `PRIVADO.md`, que vive solo en el repo privado de respaldo (§15).
 
 > El dueño habla español: responder siempre en español, simple y claro. Quiere iterar rápido: entregar archivos locales (PNG/SVG/HTML con doble clic), **no** páginas publicadas en claude.ai.
 
@@ -32,6 +33,10 @@ Marca de ropa lifestyle 4x4 / off road **The White Hilux (TWH)** (Instagram @the
 | `Neumaticos/` | Fotos originales del proveedor de neumáticos. | **No** (`/Neumaticos/` en .gitignore) |
 | `pedido-proveedor/` | Pedidos generados para el proveedor (PDF, SVG, ZIP, `compra.json` con costos). | **No** |
 | `estrategia/` | Planificación de negocio y costos (`planificador.html`, `costos.js`, `exportar-excel.js`). Ver `estrategia/README.md`. | **No** |
+| `scripts/` | `sitemap.js` (lo corre la publicación), `respaldo-datos.js` + `respaldo-excel.py` (bajan Firestore y arman el Excel), `respaldo-privado.js` y `restaurar-privado.js` (§15). | Sí |
+| `respaldos/<fecha>/` | Datos de la tienda bajados de Firestore (`datos.json`) + Excel de pedidos. **Datos personales de clientes.** | **No** (va al repo privado) |
+| `RESPALDO-PRIVADO.bat` | Doble clic: respaldo completo al repo privado de GitHub (§15). | Sí (no tiene secretos) |
+| `PRIVADO.md`, `claude-memoria/`, `.git-privado/` | Notas confidenciales, copia de la memoria de Claude y el git del repo privado (§15). | **No** (solo repo privado) |
 
 Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Firebase. **Nunca** imprimirlos ni subirlos.
 
@@ -105,7 +110,7 @@ Login con Google (correo admin). Al entrar muestra un círculo de carga (no el l
 - **Compras** (`compras/*`): compras a proveedores con costo total IVA incl., ETA y líneas por SKU/talla; costo unitario = total repartido parejo (o costo propio por línea). "Llegó: sumar al stock" o "Cargar al stock antes de que llegue" (marca `stockAdded`, así "Llegó" no vuelve a sumar). Importa `pedido-proveedor/<fecha>/compra.json`. Los costos reales viven solo en Firestore y en carpetas privadas: **nunca** escribirlos en este archivo ni en el repo.
 - **Descuentos**: ofertas automáticas (`tienda/catalogo.offers`, precio tachado) y códigos (`cupones/*`, privados; los valida la función `validarCupon`).
 - **Configurador**: copia del configurador (§6).
-- **Ajustes**: días de entrega RM/regiones, largo del rango, hora de corte de retiro, días de alerta, feriados, notificaciones push del iPhone.
+- **Ajustes** (en el PC a dos columnas: promesa y feriados a la izquierda, calendario a la derecha): días de entrega RM/regiones, largo del rango, hora de corte de retiro, días de alerta, feriados, **días sin entregas** (calendario, §2 "Días sin entregas") con el aviso del carrito, notificaciones push del iPhone.
 - **Celular / app del iPhone** (≤820 px): barra inferior (Pedidos · Ventas · **+** venta manual · Productos · Más), hoja "Más" con el resto, encabezado compacto con el nombre de la sección, safe-area del notch (`viewport-fit=cover`, status bar black-translucent), campos de 16 px (sin zoom de iOS), botones de 44 px; la venta manual se abre a pantalla completa con líneas en tarjetas, cantidad −/+ y barra fija con total y Guardar. CSV ocultos en el celular. Todo en el bloque "Celular / app del iPhone" de `admin.css`.
 - PWA: `admin/manifest.webmanifest`, `admin/sw.js` (sin caché; solo push), ícono TWH negro sobre blanco (`favicon.svg`, icon-192/512, apple-touch-icon).
 
@@ -204,7 +209,7 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 
 ## 10. Cómo trabajar y publicar
 
-- **Pruebas:** `cd web && npm test` (25). Flujo completo: `firebase emulators:start --project the-white-hilux` + `node functions/test/e2e.js` (repetir si la primera vez falla con "Function s…"); panel de prueba en `http://127.0.0.1:5500/admin/?emu-login` (servidor estático propio en el puerto 5500). Para probar visitas con puppeteer: sobrescribir `navigator.webdriver` y usar un user agent normal (el filtro de robots descarta "Headless").
+- **Pruebas:** `cd web && npm test` (27). Flujo completo: `firebase emulators:start --project the-white-hilux` + `node functions/test/e2e.js` (repetir si la primera vez falla con "Function s…"); panel de prueba en `http://127.0.0.1:5500/admin/?emu-login` (servidor estático propio en el puerto 5500). Para probar visitas con puppeteer: sobrescribir `navigator.webdriver` y usar un user agent normal (el filtro de robots descarta "Headless").
 - **Edge por línea de comandos**: siempre con `--edge-skip-compat-layer-relaunch` (ya está en todos los scripts de `disenos/`). Sin esa opción, con una actualización de Edge pendiente, msedge.exe termina al tiro y la captura/`--dump-dom` llega tarde o vacía (2026-11-28). Si puppeteer no abre Edge, cerrar procesos `msedge --headless` colgados.
 - **Verificar visualmente** con capturas de Edge headless (computador y 390 px de iPhone) antes de entregar.
 - **Publicar tienda:** `git push` → GitHub Actions (`.github/workflows/pages.yml`) corre pruebas, agrega versión `?v=<commit>` a los `.js/.css` (sin caché vieja) y publica `web/` con `upload-pages-artifact@v5` + `deploy-pages@v5` (reintento automático si GitHub no encuentra el artefacto). Vigilar con `gh run watch`.
@@ -267,8 +272,22 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 
 - Rediseño final del pedido (mismos 10 productos e ids → mismo stock y SKU): Recovery Crew → **Altitude Topo** (espalda `mini-topo` 22 cm) y 4WD Race Dept. → **TWH Motor Club** (`stripe-wings` pecho 8 cm y espalda 26 cm). Funciones de pago redeployadas. `generar-pedido.js` ahora limpia `logos/` y `etiquetas/` si se genera dos veces el mismo día.
 
+**2026-12-11 a 12-16 — Celular, SEO, stock y bienvenida** (detalle en §2, §3 y §13)
+- Ajustes finos del celular, SEO por categoría + sitemap, fotos que se cambian solas en las tarjetas, retiro sábado y domingo en Los Trapenses, pestaña Clientes, orden "Más relevantes".
+- Cambiar talla o modelo en pedidos pagados, gráfico de visitantes, stock seguro (writeBatch), análisis de stock, modelos vendidos, eliminar cancelados, sticker en negro.
+- Popup de bienvenida con 10% en la primera compra (BIENVENIDA10).
+
+**2026-12-20 — Lifestyle, Navidad y respaldo**
+- Fotos lifestyle reales (44, por modelo) en fichas, tarjetas, franja del inicio y página `lifestyle.html`; títulos con letra manuscrita por categoría; Nosotros rehecha; menú marca la página actual; medidas de quien modela bajo cada foto; sin "para hombre" en lo visible.
+- Navidad: **días sin entregas** en un calendario del panel (envío y retiro por separado; despacho sin entregas del 21 al 27-12 → llega desde el lunes 28; retiro normal) y aviso solo en el carrito.
+- Muestras a nombre de Tomás Montes y visibles en Clientes.
+- **Respaldo privado** en GitHub (`RESPALDO-PRIVADO.bat`, §15) y Excel de respaldo de pedidos.
+
 **Pendientes / ideas**
-- Backups automáticos de Firestore (diario 7 días + semanal 14 semanas): quedó pendiente de aprobación del dueño.
+- Respaldo: hoy es a mano (`RESPALDO-PRIVADO.bat`). Idea: programarlo semanal con el Programador de tareas de Windows. Los backups automáticos de Firestore en Google Cloud (diario 7 días + semanal 14 semanas) siguen pendientes de aprobación del dueño.
+- TWH Spec: faltan sus fotos lifestyle (la polera no había llegado).
+- Medidas de quien sale con casco en las fotos 8236, 8281 y 8294 (hoy sin medidas).
+- Verificar el sitio en Google Search Console y enviar el sitemap.
 - Revisar que los presupuestos de Firebase no desactiven la facturación (spend cap) y la moneda (CLP vs USD).
 - Sticker: activar stock por diseño y pasarlo a Disponible cuando estén impresos.
 - Neumáticos: aclarar si "desde $X" es por unidad o juego de 4.
@@ -309,3 +328,39 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 - **Medidas de quien modela**: cada foto lifestyle muestra "Hombre de 1,74 m usando talla XL", "Mujer de 1,70 m usando talla M" o los dos (ficha y visor). En `preparar.py`: `MUJER`, `AMBOS` y `SIN_MEDIDAS` (el del casco con polera blanca: es otra persona); el resto es el modelo hombre. Textos en `store.js` (`HOMBRE`, `MUJER`, `quien`). En Características, "Modelo" lleva los dos si también sale ella.
 - En los textos visibles se dice "Poleras" a secas (sin "para hombre"); "para hombre" queda solo en las descripciones para Google (no en el título de la pestaña).
 - Falta TWH Spec (la polera no había llegado): al tener fotos, carpeta nueva en `editadas/` y una línea en `ELEGIDAS`.
+
+---
+
+## 15. Respaldo privado y cómo retomar en otro computador (2026-12-20)
+
+El código y la tienda están en el repo **público** `tmontes30/thewhitehilux`. Todo lo que no puede ser público se respalda en
+el repo **PRIVADO** `tmontes30/thewhitehilux-privado`, usando un git aparte (`.git-privado/`) sobre esta misma carpeta
+(nunca se mezcla con el repo público; `.gitignore` lo excluye).
+
+- **Qué se respalda**: `editadas/`, `fotos-originales/`, `Modelos foto/`, `ideas/`, `Neumaticos/`, `disenos/configurador/bases/`,
+  `disenos/neumaticos/todos-neumas.*`, `pedido-proveedor/`, `estrategia/` (sin `node_modules`), `respaldos/` (datos de
+  Firestore + Excel), `functions/.env` / `.env.local` / `.secret.local` (valores públicos y de prueba del emulador),
+  `claude-memoria/` (memoria de Claude Code) y `PRIVADO.md` (notas confidenciales: qué hay, claves sin valores, cuentas).
+  Lista en `RUTAS` de `scripts/respaldo-privado.js`.
+- **Qué NO se sube nunca**: el `.env` de la raíz (claves reales de Mercado Pago, Resend y push). Esas claves están guardadas
+  en **Firebase (Secret Manager)** y se recuperan con `firebase functions:secrets:access <NOMBRE>`; el script de
+  restauración rearma el `.env` solo, sin mostrarlas.
+- **Respaldar**: doble clic en `RESPALDO-PRIVADO.bat` (o `node scripts/respaldo-privado.js`). Baja los datos de Firestore a
+  `respaldos/<fecha>/` (`datos.json` con todas las colecciones menos `pushSubs`, y el Excel de pedidos), copia la memoria
+  de Claude, y sube solo lo nuevo o cambiado. `--sin-datos` se salta la bajada de Firestore. Necesita la sesión de
+  `firebase login` y de `gh`/git en este computador. Hacerlo al menos **una vez por semana** y después de cambios grandes
+  (fotos nuevas, pedido al proveedor).
+- **Computador nuevo** (Windows):
+  1. Instalar Git, Node.js, Python (con `pip install pillow openpyxl`), Microsoft Edge, Firebase CLI (`npm i -g firebase-tools`),
+     GitHub CLI y VS Code con Claude Code.
+  2. `gh auth login` (cuenta tmontes30) y `firebase login` (la cuenta dueña del proyecto `the-white-hilux`).
+  3. `git clone https://github.com/tmontes30/thewhitehilux "The White Hilux"` y entrar a la carpeta.
+  4. `node scripts/restaurar-privado.js`: baja el repo privado (fotos, pedidos, estrategia, datos), rearma el `.env` desde
+     Firebase y deja la memoria de Claude en `~/.claude/projects/<carpeta>/memory`.
+  5. `cd web && npm install && npm test`; `cd functions && npm install`; `cd estrategia && npm install`.
+  6. Probar: abrir `web/index.html` con doble clic; `firebase emulators:start` + `node functions/test/e2e.js`.
+  Desde ahí se publica igual que siempre (§10). Lo que vive en la nube (tienda, Firestore, funciones, secretos, dominio)
+  no depende de este computador.
+- **Datos de la tienda**: la fuente de verdad es Firestore (en la nube). `respaldos/<fecha>/datos.json` es una foto de ese día
+  (para revisar o, en el peor caso, volver a cargar datos a mano). Tiene datos personales: solo en el repo privado.
+
