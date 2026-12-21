@@ -11,9 +11,13 @@
     config: {
       storeName: 'The White Hilux',
       dropNote: '', // franja amarilla arriba de la tienda (vacío = no se muestra)
-      // Temporada especial (valores de partida; el panel los cambia en Ajustes):
-      // compras hasta `entregaHasta` se entregan desde `entregaDesde`; el aviso sale hasta `avisoHasta`.
-      temporada: { entregaDesde: '2026-12-28', entregaHasta: '2026-12-24', aviso: 'Tiempos de entrega extendidos por la venta de Navidad. Volvemos a la normalidad el 25 de diciembre.', avisoHasta: '2026-12-24' },
+      // Días sin entregas (valores de partida; el panel los cambia en Ajustes con un calendario):
+      // si la fecha prometida cae en uno, pasa al siguiente día con entregas y el carrito muestra `aviso`.
+      temporada: {
+        pausaDespacho: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'],
+        pausaRetiro: [],
+        aviso: 'Tiempos de entrega extendidos por la venta de Navidad. Volvemos a la normalidad el 25 de diciembre.',
+      },
       whatsapp: '56992259960', // botón flotante de WhatsApp (sin + ni espacios)
       email: 'tmontes30@gmail.com', // correo de contacto en Ayuda (pie de página)
       // Datos de quien vende (Ley del Consumidor: identificación del proveedor). Completar antes de vender.

@@ -588,3 +588,37 @@ body.lb-open { overflow: hidden; }
   .lb-thumbs img { width: 60px; height: 60px; }
   .bulk-bar { font-size: 13px; }
 }
+
+/* Ajustes → Días sin entregas (calendario) */
+.pz-modo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.pz-modo span { color: var(--muted); }
+.pz-modo button { border: 1.5px solid #D6D3C9; background: #fff; border-radius: 99px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.pz-modo button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pz-nav { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: -46px; position: relative; z-index: 1; }
+.pz-nav .btn { padding: 4px 14px; font-size: 20px; line-height: 1.2; }
+.pz-cal { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.pz-mes h3 { font-size: 15px; text-transform: capitalize; margin: 8px 0 10px; height: 26px; line-height: 26px; }
+.pz-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.pz-grid em { font-style: normal; font-size: 11px; color: var(--muted); text-align: center; text-transform: uppercase; }
+.pz-grid .d, .pz-ley .d { position: relative; border: 1px solid #E2DFD6; background: #fff; border-radius: 8px; min-height: 44px; padding: 3px 0 0; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; user-select: none; touch-action: manipulation; }
+.pz-grid .d b { font-size: 14px; font-weight: 600; }
+.pz-grid .d i { font-style: normal; font-size: 12px; line-height: 1.2; }
+.pz-grid .d:hover:not(:disabled) { border-color: var(--ink); }
+.pz-grid .d.fds b { color: var(--muted); }
+.pz-grid .d.fer b, .pz-ley .d.fer { color: var(--red); text-decoration: underline; }
+.pz-grid .d.hoy { box-shadow: inset 0 0 0 2px var(--accent); }
+.pz-grid .d.past { opacity: .35; cursor: default; }
+.d.nd { background: #DCEBFF; border-color: #8DB7EE; }
+.d.nr { background: #FFE6C7; border-color: #F0B067; }
+.d.nd.nr { background: #FBD5D0; border-color: #E48C80; }
+.pz-ley { font-size: 12.5px; color: var(--muted); margin: 0; }
+.pz-ley .d { display: inline-flex; min-height: 0; padding: 1px 6px; cursor: default; }
+.pz-resumen { background: #F7F6F1; border: 1px solid #E8E5DC; border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+.pz-resumen p { margin: 6px 0; }
+.pz-resumen small { color: var(--muted); }
+.pz-resumen .pz-sin { color: #A35A00; font-weight: 600; }
+@media (max-width: 820px) {
+  .pz-cal { grid-template-columns: 1fr; }
+  .pz-mes + .pz-mes { display: none; } /* en el celular, un mes a la vez (flechas) */
+  .pz-nav { margin-bottom: -40px; }
+}

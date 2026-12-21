@@ -1308,18 +1308,99 @@ function renderSettings() {
   $('s-cutoff').value = s.pickupCutoff;
   $('s-alert').value = s.alertDays;
   $('s-holidays').value = s.holidays.join('\n');
-  $('s-desde').value = s.entregaDesde;
-  $('s-hasta').value = s.entregaHasta;
   $('s-aviso').value = s.aviso;
-  $('s-aviso-hasta').value = s.avisoHasta;
+  if (!pz.dirty) { pz.despacho = new Set(s.pausaDespacho); pz.retiro = new Set(s.pausaRetiro); }
+  renderPausa();
 }
+// Días sin entregas: calendario donde se tocan los días (envío a domicilio, retiro o los dos).
+// Se guardan con "Guardar ajustes" en settings.pausaDespacho / pausaRetiro (core.js los usa en la promesa).
+const pz = { despacho: new Set(), retiro: new Set(), modo: 'despacho', mes: 0, dirty: false };
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DSEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const ymdOf = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+function pzSettings() { return { ...data.settings, pausaDespacho: [...pz.despacho].sort(), pausaRetiro: [...pz.retiro].sort() }; }
+// "del lunes 21 al domingo 27 de diciembre · el jueves 31 de diciembre"
+function pzTramos(set) {
+  const hoy = C.todayCL();
+  const days = [...set].filter((d) => d >= hoy).sort();
+  const out = [];
+  days.forEach((d) => {
+    const last = out[out.length - 1];
+    if (last && addDays(last.to, 1) === d) last.to = d; else out.push({ from: d, to: d });
+  });
+  const txt = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${DSEM[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]} ${dd} de ${MESES[m - 1]}`; };
+  return out.map((t) => t.from === t.to ? 'el ' + txt(t.from) : `del ${txt(t.from).replace(/ de \S+$/, t.from.slice(0, 7) === t.to.slice(0, 7) ? '' : '$&')} al ${txt(t.to)}`);
+}
+function renderPausa() {
+  const hoy = C.todayCL();
+  const [hy, hm] = hoy.split('-').map(Number);
+  const hol = new Set(data.settings.holidays);
+  let html = '';
+  for (let k = 0; k < 2; k++) {
+    const y = hy + Math.floor((hm - 1 + pz.mes + k) / 12), m = (hm - 1 + pz.mes + k + 1200) % 12;
+    const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    let cells = '';
+    for (let i = 0; i < (first + 6) % 7; i++) cells += '<span></span>';
+    for (let d = 1; d <= n; d++) {
+      const ymd = ymdOf(y, m, d), dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+      const nd = pz.despacho.has(ymd), nr = pz.retiro.has(ymd);
+      const cls = ['d', ymd < hoy ? 'past' : '', ymd === hoy ? 'hoy' : '', hol.has(ymd) ? 'fer' : '', dow === 0 || dow === 6 ? 'fds' : '', nd ? 'nd' : '', nr ? 'nr' : ''].filter(Boolean).join(' ');
+      cells += `<button type="button" class="${cls}" data-pz-dia="${ymd}"${ymd < hoy ? ' disabled' : ''} title="${hol.has(ymd) ? 'Feriado' : ''}"><b>${d}</b><i>${nd ? '🚚' : ''}${nr ? '📍' : ''}</i></button>`;
+    }
+    html += `<div class="pz-mes"><h3>${MESES[m]} ${y}</h3><div class="pz-grid"><em>lu</em><em>ma</em><em>mi</em><em>ju</em><em>vi</em><em>sá</em><em>do</em>${cells}</div></div>`;
+  }
+  $('pz-cal').innerHTML = html;
+  document.querySelectorAll('[data-pz]').forEach((b) => b.classList.toggle('on', b.dataset.pz === pz.modo));
+  // Resumen en palabras + lo que verá quien compre hoy
+  const st = pzSettings(), now = new Date();
+  const fila = (ico, nombre, set, hoyTxt) => {
+    const t = pzTramos(set);
+    return `<p><b>${ico} ${nombre}:</b> ${t.length ? 'sin entregas ' + t.join(', ') + '.' : 'todos los días normales.'}<br><small>${hoyTxt}</small></p>`;
+  };
+  const rm = C.promiseRange(now, 'rm', st), reg = C.promiseRange(now, 'regiones', st), ret = C.bestPickup(now, st, CFG).date;
+  $('pz-resumen').innerHTML =
+    fila('🚚', 'Envío a domicilio', pz.despacho, `Quien compre hoy: RM llega ${C.rangeText(rm)} · regiones ${C.rangeText(reg)}.`) +
+    fila('📍', 'Retiro', pz.retiro, `Quien compre hoy retira ${C.dayWord(ret)}.`) +
+    (pz.dirty ? '<p class="pz-sin">Cambios sin guardar: toca <b>Guardar ajustes</b>.</p>' : '') +
+    (pz.despacho.size || pz.retiro.size ? '<button type="button" class="link" id="pz-limpiar">Quitar todos los días marcados</button>' : '');
+}
+let pzPaint = null; // en el PC se puede arrastrar el mouse para marcar varios días
+function pzToggle(ymd, on) {
+  const sets = pz.modo === 'ambos' ? [pz.despacho, pz.retiro] : [pz[pz.modo]];
+  if (on == null) on = !sets.every((s) => s.has(ymd));
+  sets.forEach((s) => (on ? s.add(ymd) : s.delete(ymd)));
+  pz.dirty = true;
+  return on;
+}
+$('settings').addEventListener('click', (e) => {
+  const m = e.target.closest('[data-pz]');
+  if (m) { pz.modo = m.dataset.pz; renderPausa(); return; }
+  const nav = e.target.closest('[data-pz-mes]');
+  if (nav) { pz.mes = Math.max(0, Math.min(10, pz.mes + Number(nav.dataset.pzMes))); renderPausa(); return; }
+  if (e.target.closest('#pz-limpiar')) { pz.despacho.clear(); pz.retiro.clear(); pz.dirty = true; renderPausa(); return; }
+  const d = e.target.closest('[data-pz-dia]');
+  if (d && !pz.mouse) { pzToggle(d.dataset.pzDia); renderPausa(); } // celular y teclado (con mouse se marca al apretar)
+});
+$('settings').addEventListener('pointerdown', (e) => {
+  pz.mouse = e.pointerType === 'mouse';
+  const d = e.target.closest('[data-pz-dia]');
+  if (!pz.mouse || !d || d.disabled) return;
+  e.preventDefault();
+  pzPaint = pzToggle(d.dataset.pzDia);
+  renderPausa();
+});
+$('settings').addEventListener('pointerover', (e) => {
+  if (pzPaint == null || e.pointerType !== 'mouse') return;
+  const d = e.target.closest('[data-pz-dia]');
+  if (d && !d.disabled) { pzToggle(d.dataset.pzDia, pzPaint); renderPausa(); }
+});
+window.addEventListener('pointerup', () => (pzPaint = null));
+$('settings').addEventListener('keydown', () => (pz.mouse = false));
 $('settings').addEventListener('submit', async (e) => {
   e.preventDefault();
   const holidays = $('s-holidays').value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
   const bad = holidays.filter((h) => !/^\d{4}-\d{2}-\d{2}$/.test(h));
   if (bad.length) return toast('Fechas con formato incorrecto: ' + bad.join(', '), true);
-  if (!$('s-desde').value !== !$('s-hasta').value) return toast('Temporada especial: completa las dos fechas de entrega (o deja ambas vacías).', true);
-  if ($('s-aviso').value.trim() && !$('s-aviso-hasta').value) return toast('Temporada especial: elige hasta cuándo se muestra el aviso.', true);
   try {
     await updateDoc(CATALOG, 'settings', {
       deliveryDaysRM: Math.max(0, Math.floor(Number($('s-rm').value) || 0)),
@@ -1328,11 +1409,13 @@ $('settings').addEventListener('submit', async (e) => {
       rangeDays: Math.max(0, Math.floor(Number($('s-range').value) || 0)),
       pickupCutoff: /^\d{2}:\d{2}$/.test($('s-cutoff').value) ? $('s-cutoff').value : C.DEFAULT_SETTINGS.pickupCutoff,
       holidays: [...new Set(holidays)].sort(),
-      entregaDesde: $('s-desde').value || '',
-      entregaHasta: $('s-hasta').value || '',
+      // días sin entregas: solo los que vienen (los pasados ya no sirven)
+      pausaDespacho: [...pz.despacho].filter((d) => d >= C.todayCL()).sort(),
+      pausaRetiro: [...pz.retiro].filter((d) => d >= C.todayCL()).sort(),
       aviso: $('s-aviso').value.trim().slice(0, 200),
-      avisoHasta: $('s-aviso-hasta').value || '',
     });
+    pz.dirty = false;
+    renderPausa();
     $('s-saved').hidden = false;
     setTimeout(() => ($('s-saved').hidden = true), 2500);
     document.activeElement.blur();

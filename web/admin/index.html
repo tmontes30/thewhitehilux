@@ -260,14 +260,19 @@
         <span></span>
       </div>
       <p class="hint">Retiro gratis en Las Condes o Lo Barnechea: si pagan antes de la hora de corte (día hábil) se retira ese mismo día; si no, el día hábil siguiente. La hora no se muestra en la tienda: el cliente solo ve "Retiro gratis hoy" o "mañana".</p>
-      <h2 style="margin-top:22px">Temporada especial (Navidad, etc.)</h2>
-      <p class="hint">Las compras hechas <b>hasta</b> la fecha indicada se prometen para entregar <b>desde</b> el día que elijas (solo despacho; el retiro mantiene sus fechas normales), con el mismo rango de siempre. El aviso sale en el carrito, bajo la fecha de llegada del despacho, hasta la fecha que pongas. Deja las fechas vacías para apagarlo.</p>
-      <div class="grid3">
-        <label>Entregar desde<input type="date" id="s-desde"></label>
-        <label>Para compras hasta<input type="date" id="s-hasta"></label>
-        <label>Mostrar el aviso hasta<input type="date" id="s-aviso-hasta"></label>
+      <h2 style="margin-top:22px">Días sin entregas (Navidad, vacaciones…)</h2>
+      <p class="hint">Toca en el calendario los días en que <b>no entregas</b>. Si a un cliente le toca uno de esos días, la tienda le promete el siguiente día con entregas. Abajo ves lo que verá quien compre hoy.</p>
+      <div class="pz-modo" role="group" aria-label="Qué marcar">
+        <span>Al tocar un día, marcar sin:</span>
+        <button type="button" class="on" data-pz="despacho">🚚 Envío a domicilio</button>
+        <button type="button" data-pz="retiro">📍 Retiro</button>
+        <button type="button" data-pz="ambos">🚚📍 Los dos</button>
       </div>
-      <label>Aviso para los clientes<input id="s-aviso" maxlength="200" placeholder="Ej: Tiempos de entrega extendidos por la venta de Navidad."></label>
+      <div class="pz-nav"><button type="button" class="btn ghost" data-pz-mes="-1" aria-label="Mes anterior">‹</button><button type="button" class="btn ghost" data-pz-mes="1" aria-label="Mes siguiente">›</button></div>
+      <div id="pz-cal" class="pz-cal"></div>
+      <p class="pz-ley"><span class="d nd">🚚</span> sin envío a domicilio · <span class="d nr">📍</span> sin retiro · <span class="d nd nr">🚚📍</span> sin los dos · <span class="d fer">25</span> feriado</p>
+      <div id="pz-resumen" class="pz-resumen"></div>
+      <label>Aviso en el carrito <small class="hint">(sale solo a quien se le corrió la fecha por estos días)</small><input id="s-aviso" maxlength="200" placeholder="Ej: Tiempos de entrega extendidos por la venta de Navidad."></label>
       <label>Feriados (uno por línea, AAAA-MM-DD)<textarea id="s-holidays" rows="8"></textarea></label>
       <div class="actions"><button class="btn primary" type="submit">Guardar ajustes</button><span class="saved" id="s-saved" hidden>Guardado ✓</span></div>
     </form>

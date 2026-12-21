@@ -121,11 +121,12 @@
       pickupCutoff: /^([01]\d|2[0-3]):[0-5]\d$/.test(s.pickupCutoff || '') ? s.pickupCutoff : DEFAULT_SETTINGS.pickupCutoff,
       holidays: Array.isArray(s.holidays) ? s.holidays.slice() : FERIADOS_CL.slice()
     };
-    // Temporada especial (Navidad, etc.): lo del panel manda; si nunca se guardó, lo de catalog.js
+    // Días sin entregas (Navidad, vacaciones…), por separado para envío a domicilio y retiro.
+    // Lo del panel manda; si nunca se guardó, lo de catalog.js (config.temporada).
     var t = (base.config && base.config.temporada) || {};
-    ['entregaDesde', 'entregaHasta', 'avisoHasta'].forEach(function (k) {
+    ['pausaDespacho', 'pausaRetiro'].forEach(function (k) {
       var v = k in s ? s[k] : t[k];
-      data.settings[k] = /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+      data.settings[k] = (Array.isArray(v) ? v : []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
     });
     data.settings.aviso = String(('aviso' in s ? s.aviso : t.aviso) || '').slice(0, 200);
     return data;
@@ -223,10 +224,18 @@
     });
     return { date: best, points: points };
   }
-  // Temporada especial (solo despacho; el retiro sigue igual): primer día posible de entrega para una compra hecha el día `day` ('' = sin cambio)
-  function minDelivery(s, day) { return s.entregaDesde && s.entregaHasta && day <= s.entregaHasta ? s.entregaDesde : ''; }
-  // Aviso de la temporada que se muestra arriba de la tienda ('' = ninguno)
-  function seasonNotice(s, today) { s = s || {}; return s.aviso && s.avisoHasta && (today || todayCL()) <= s.avisoHasta ? s.aviso : ''; }
+  // ¿Ese día no hay entregas? (panel → Ajustes → Días sin entregas). zone: 'retiro' o el despacho ('rm'/'regiones').
+  function paused(s, zone, ymd) {
+    var l = s && (zone === 'retiro' ? s.pausaRetiro : s.pausaDespacho);
+    return !!(l && l.indexOf(ymd) >= 0);
+  }
+  // Aviso para el cliente cuando su fecha se corrió por los días sin entregas ('' = su fecha es la normal)
+  function seasonNotice(date, zone, settings, opts) {
+    var s = settings || DEFAULT_SETTINGS;
+    if (!s.aviso || !zone) return '';
+    var normal = Object.assign({}, s, { pausaDespacho: [], pausaRetiro: [] });
+    return promiseRange(date, zone, s, opts).from !== promiseRange(date, zone, normal, opts).from ? s.aviso : '';
+  }
   // Rango de entrega { from, to } para un pago hecho en `date` (Date) o el día `date` ('AAAA-MM-DD').
   // opts.weekend: retiro en un punto que atiende fines de semana.
   function promiseRange(date, zone, settings, opts) {
@@ -234,14 +243,17 @@
     if (zone === 'retiro') {
       var wk = !!(opts && opts.weekend);
       var p = typeof date === 'string' ? nextPickup(date, s.holidays, wk) : pickupDate(date, s, wk);
+      while (paused(s, 'retiro', p)) p = nextPickup(p, s.holidays, wk);
       return { from: p, to: p };
     }
     var day = typeof date === 'string' ? date : todayCL(date);
     var from = addBusinessDays(day, deliveryDaysFor(zone, s), s.holidays);
-    var m = minDelivery(s, day);
-    if (m && from < m) from = isBusinessDay(m, s.holidays) ? m : addBusinessDays(m, 1, s.holidays);
+    // si cae en un día sin entregas, pasa al siguiente día hábil con entregas (y el rango también se los salta)
+    while (paused(s, zone, from)) from = addBusinessDays(from, 1, s.holidays);
     var rng = s.rangeDays == null ? DEFAULT_SETTINGS.rangeDays : s.rangeDays;
-    return { from: from, to: addBusinessDays(from, rng, s.holidays) };
+    var to = from;
+    for (var i = 0; i < rng; i++) { to = addBusinessDays(to, 1, s.holidays); while (paused(s, zone, to)) to = addBusinessDays(to, 1, s.holidays); }
+    return { from: from, to: to };
   }
   // Fecha límite (último día del rango): la que se usa para alertas y OTD
   function promiseDate(paidYmd, zone, settings) { return promiseRange(paidYmd, zone, settings).to; }
@@ -298,7 +310,7 @@
     mergeCatalog: mergeCatalog, stockKey: stockKey, stockColors: stockColors, stockOf: stockOf, totalStock: totalStock,
     isSoldOut: isSoldOut, isBuyable: isBuyable,
     todayCL: todayCL, addBusinessDays: addBusinessDays, isBusinessDay: isBusinessDay, daysUntil: daysUntil,
-    deliveryDaysFor: deliveryDaysFor, promiseDate: promiseDate, promiseRange: promiseRange, minDelivery: minDelivery, seasonNotice: seasonNotice, pickupDate: pickupDate, bestPickup: bestPickup, weekendPickup: weekendPickup, timeCL: timeCL,
+    deliveryDaysFor: deliveryDaysFor, promiseDate: promiseDate, promiseRange: promiseRange, paused: paused, seasonNotice: seasonNotice, pickupDate: pickupDate, bestPickup: bestPickup, weekendPickup: weekendPickup, timeCL: timeCL,
     dayName: dayName, dayWord: dayWord, rangeText: rangeText, fulfilledDate: fulfilledDate, onTime: onTime, otd: otd,
     defaultSku: defaultSku, cleanSku: cleanSku, variantSku: variantSku, COLOR_CODE: COLOR_CODE,
     offerApplies: offerApplies, offerPrice: offerPrice, inDates: inDates, orderedImages: orderedImages
