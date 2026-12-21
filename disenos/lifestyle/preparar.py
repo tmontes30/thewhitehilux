@@ -9,19 +9,19 @@ SALIDA = os.path.join(RAIZ, 'web', 'assets', 'img', 'lifestyle')
 # (carpeta en editadas/, id del producto, {color: [números de foto, en orden]})
 ELEGIDAS = [
     ('Altitude Topo', 'polera-twh-recovery', {'negro': [8206, 8251, 8263, 8195]}),
-    ('White Hilux Script', 'polera-twh-4x4-rally-team-algodon', {'negro': [8407, 8425, 8404, 8406]}),
+    ('White Hilux Script', 'polera-twh-4x4-rally-team-algodon', {'negro': [8407, 8425, 8404, 8406, 8408]}),
     ('Race Shop', 'polera-mud-terrain-twh-algodon', {'negro': [8367, 8393, 8360, 8390]}),
     ('TWH Motor Club', 'polera-twh-aired-down', {'negro': [8463, 8472, 8447, 8490]}),
     ('Warp', 'polera-twh', {'negro': [8163, 8173, 8192, 8145]}),
-    ('Sunset', 'polera-twh-cruz-white-hilux-algodon', {'negro': [8311, 8303, 8302, 8304]}),
+    ('Sunset', 'polera-twh-cruz-white-hilux-algodon', {'negro': [8311, 8303, 8302, 8304, 8299]}),
     ('Básica White Hilux Script', 'polera-basica-twh-logo-pecho', {'negro': [8356, 8358, 8183], 'blanco': [8236, 8281, 8294]}),
-    ('Básica Escudo 4x4 Team', 'polera-basica-sello-off-road-supply', {'negro': [8350, 8351], 'blanco': [8340, 8344]}),
-    ('Básica 4WD Race Dept', 'polera-basica-the-white-hilux-cl-shop', {'negro': [8129, 8132], 'blanco': [8329, 8322]}),
+    ('Básica Escudo 4x4 Team', 'polera-basica-sello-off-road-supply', {'negro': [8350, 8351, 8277], 'blanco': [8340, 8344]}),
+    ('Básica 4WD Race Dept', 'polera-basica-the-white-hilux-cl-shop', {'negro': [8129, 8132, 8229], 'blanco': [8329, 8322, 8333, 8326]}),
 ]
 # Las que pasan por la franja del inicio, en orden
-PORTADA = [8206, 8407, 8463, 8367, 8236, 8163, 8311, 8472, 8251, 8350, 8425, 8303, 8393, 8340]
+PORTADA = [8206, 8407, 8463, 8367, 8236, 8163, 8311, 8472, 8251, 8350, 8425, 8303, 8393, 8340, 8277, 8333, 8408, 8299]
 # Fotos donde sale la modelo mujer (muestran su estatura y talla) y fotos donde salen los dos
-MUJER = [8356, 8358, 8183, 8329, 8322]
+MUJER = [8356, 8358, 8183, 8329, 8322, 8326, 8333, 8277]  # 8277: ella con la Básica Escudo negra (al lado el del casco)
 AMBOS = [8490]
 # El del casco (polera blanca, en moto) es otra persona: sin medidas hasta tenerlas. En todas las demás sale el modelo hombre.
 SIN_MEDIDAS = [8236, 8281, 8294]

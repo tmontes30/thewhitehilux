@@ -9,6 +9,7 @@ window.TWH_LIFE = [
   {"id": 8425, "p": "polera-twh-4x4-rally-team-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre", "top": 11},
   {"id": 8404, "p": "polera-twh-4x4-rally-team-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
   {"id": 8406, "p": "polera-twh-4x4-rally-team-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
+  {"id": 8408, "p": "polera-twh-4x4-rally-team-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre", "top": 17},
   {"id": 8367, "p": "polera-mud-terrain-twh-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre", "top": 4},
   {"id": 8393, "p": "polera-mud-terrain-twh-algodon", "color": "negro", "w": 1500, "h": 1000, "m": "hombre", "top": 13},
   {"id": 8360, "p": "polera-mud-terrain-twh-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
@@ -25,6 +26,7 @@ window.TWH_LIFE = [
   {"id": 8303, "p": "polera-twh-cruz-white-hilux-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre", "top": 12},
   {"id": 8302, "p": "polera-twh-cruz-white-hilux-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
   {"id": 8304, "p": "polera-twh-cruz-white-hilux-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
+  {"id": 8299, "p": "polera-twh-cruz-white-hilux-algodon", "color": "negro", "w": 1000, "h": 1500, "m": "hombre", "top": 18},
   {"id": 8356, "p": "polera-basica-twh-logo-pecho", "color": "negro", "w": 1000, "h": 1500, "m": "mujer"},
   {"id": 8358, "p": "polera-basica-twh-logo-pecho", "color": "negro", "w": 956, "h": 1194, "m": "mujer"},
   {"id": 8183, "p": "polera-basica-twh-logo-pecho", "color": "negro", "w": 1000, "h": 1500, "m": "mujer"},
@@ -33,10 +35,14 @@ window.TWH_LIFE = [
   {"id": 8294, "p": "polera-basica-twh-logo-pecho", "color": "blanco", "w": 1000, "h": 1500},
   {"id": 8350, "p": "polera-basica-sello-off-road-supply", "color": "negro", "w": 1000, "h": 1500, "m": "hombre", "top": 10},
   {"id": 8351, "p": "polera-basica-sello-off-road-supply", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
+  {"id": 8277, "p": "polera-basica-sello-off-road-supply", "color": "negro", "w": 1000, "h": 1500, "m": "mujer", "top": 15},
   {"id": 8340, "p": "polera-basica-sello-off-road-supply", "color": "blanco", "w": 1000, "h": 1500, "m": "hombre", "top": 14},
   {"id": 8344, "p": "polera-basica-sello-off-road-supply", "color": "blanco", "w": 1000, "h": 1500, "m": "hombre"},
   {"id": 8129, "p": "polera-basica-the-white-hilux-cl-shop", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
   {"id": 8132, "p": "polera-basica-the-white-hilux-cl-shop", "color": "negro", "w": 1000, "h": 1500, "m": "hombre"},
+  {"id": 8229, "p": "polera-basica-the-white-hilux-cl-shop", "color": "negro", "w": 1500, "h": 1000, "m": "hombre"},
   {"id": 8329, "p": "polera-basica-the-white-hilux-cl-shop", "color": "blanco", "w": 1000, "h": 1500, "m": "mujer"},
-  {"id": 8322, "p": "polera-basica-the-white-hilux-cl-shop", "color": "blanco", "w": 1000, "h": 1500, "m": "mujer"}
+  {"id": 8322, "p": "polera-basica-the-white-hilux-cl-shop", "color": "blanco", "w": 1000, "h": 1500, "m": "mujer"},
+  {"id": 8333, "p": "polera-basica-the-white-hilux-cl-shop", "color": "blanco", "w": 1500, "h": 1000, "m": "mujer", "top": 16},
+  {"id": 8326, "p": "polera-basica-the-white-hilux-cl-shop", "color": "blanco", "w": 1000, "h": 1500, "m": "mujer"}
 ];

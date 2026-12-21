@@ -223,7 +223,7 @@
     });
     return { date: best, points: points };
   }
-  // Temporada especial: primer día posible de entrega para una compra hecha el día `day` ('' = sin cambio)
+  // Temporada especial (solo despacho; el retiro sigue igual): primer día posible de entrega para una compra hecha el día `day` ('' = sin cambio)
   function minDelivery(s, day) { return s.entregaDesde && s.entregaHasta && day <= s.entregaHasta ? s.entregaDesde : ''; }
   // Aviso de la temporada que se muestra arriba de la tienda ('' = ninguno)
   function seasonNotice(s, today) { s = s || {}; return s.aviso && s.avisoHasta && (today || todayCL()) <= s.avisoHasta ? s.aviso : ''; }
@@ -234,8 +234,6 @@
     if (zone === 'retiro') {
       var wk = !!(opts && opts.weekend);
       var p = typeof date === 'string' ? nextPickup(date, s.holidays, wk) : pickupDate(date, s, wk);
-      var mp = minDelivery(s, typeof date === 'string' ? date : todayCL(date));
-      if (mp && p < mp) p = pickupOpen(mp, s.holidays, wk) ? mp : nextPickup(mp, s.holidays, wk);
       return { from: p, to: p };
     }
     var day = typeof date === 'string' ? date : todayCL(date);

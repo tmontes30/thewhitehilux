@@ -104,12 +104,12 @@ test('retiro en Los Trapenses también sábado y domingo', () => {
 });
 
 test('textos de fechas', () => {
-  // Temporada especial: compras hasta el 24-12 se entregan desde el 28-12 (despacho y retiro); desde el 25 vuelve lo normal
+  // Temporada especial: compras hasta el 24-12 se entregan desde el 28-12 (solo despacho; el retiro sigue normal); desde el 25 vuelve lo normal
   const nav = C.mergeCatalog({ config: { temporada: { entregaDesde: '2026-12-28', entregaHasta: '2026-12-24', aviso: 'Navidad', avisoHasta: '2026-12-24' } }, products: [] }, null).settings;
   assert.deepStrictEqual(C.promiseRange('2026-12-20', 'rm', nav), { from: '2026-12-28', to: '2026-12-29' });
   assert.deepStrictEqual(C.promiseRange('2026-12-21', 'regiones', nav), { from: '2026-12-29', to: '2026-12-30' }); // lo normal ya es después del 28
-  assert.deepStrictEqual(C.promiseRange('2026-12-21', 'retiro', nav, { weekend: true }), { from: '2026-12-28', to: '2026-12-28' });
-  assert.deepStrictEqual(C.bestPickup(new Date('2026-12-21T09:00:00Z'), nav, { pickupPoints: ['A', 'B'], pickupWeekend: ['A'] }).date, '2026-12-28');
+  assert.deepStrictEqual(C.promiseRange('2026-12-21', 'retiro', nav, { weekend: true }), { from: '2026-12-22', to: '2026-12-22' }); // retiro normal
+  assert.deepStrictEqual(C.bestPickup(new Date('2026-12-21T09:00:00Z'), nav, { pickupPoints: ['A', 'B'], pickupWeekend: ['A'] }).date, '2026-12-21');
   assert.deepStrictEqual(C.promiseRange('2026-12-25', 'retiro', nav, { weekend: true }), { from: '2026-12-26', to: '2026-12-26' });
   assert.strictEqual(C.seasonNotice(nav, '2026-12-24'), 'Navidad');
   assert.strictEqual(C.seasonNotice(nav, '2026-12-25'), '');
