@@ -5,7 +5,8 @@
 //   --cm = lado más largo del sticker terminado (por defecto 10, igual al sticker de la tienda)
 //   --borde = borde negro alrededor del logo, en mm (por defecto 3)
 //   <número>:cuadrado = corte recto (rectángulo con puntas redondeadas) en vez de seguir la forma del logo
-//   ej: node disenos/pedido/stickers.js 5 12:cuadrado 40 21:cuadrado
+//   <número>:sinfondo = sin fondo negro (vinilo transparente: solo se ve el logo; se combina, ej. 12:cuadrado:sinfondo)
+//   ej: node disenos/pedido/stickers.js 5 12:cuadrado:sinfondo 40 21:cuadrado:sinfondo
 // Sale en pedido-proveedor/stickers/<fecha>/ (carpeta privada): un SVG y un PDF por sticker a tamaño real,
 // una hoja con todos (vista previa), una guía para el proveedor y un ZIP con todo.
 const fs = require('fs');
@@ -27,10 +28,11 @@ require(path.join(ROOT, 'disenos', 'configurador', 'datos.js'));
 const LOGOS = window.TWH_CFG.logos;
 const C = require(path.join(ROOT, 'web', 'assets', 'js', 'core.js'));
 const logos = pedidos.map((pedido) => {
-  const [x, forma] = pedido.split(':');
+  const [x, ...formas] = pedido.split(':');
+  const tiene = (re) => formas.some((f) => re.test(f));
   const m = /^\d+$/.test(x) ? LOGOS.find((l) => l.num === Number(x)) : LOGOS.find((l) => l.id === x);
   if (!m) { console.log('No existe el logo "' + x + '" (ver disenos/configurador/datos.js)'); process.exit(1); }
-  return Object.assign({}, m, { cuadrado: /^(c|cuadrado|recto)$/i.test(forma || '') });
+  return Object.assign({}, m, { cuadrado: tiene(/^(c|cuadrado|recto)$/i), sinFondo: tiene(/^(sinfondo|sin-fondo|transparente)$/i) });
 });
 
 const OUT = path.join(ROOT, 'pedido-proveedor', 'stickers', C.todayCL());
@@ -104,8 +106,8 @@ const nombreArchivo = (m) => `sticker-${String(m.num).padStart(2, '0')}-${m.id}`
     const sw = 0.25 * k; // línea de corte de 0,25 mm
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${wmm.toFixed(2)}mm" height="${hmm.toFixed(2)}mm">
   <title>Sticker ${m.num} · ${limpio(m.name)} · ${(wmm / 10).toFixed(1)} × ${(hmm / 10).toFixed(1)} cm</title>
-  <g id="Fondo"><path d="${res.d}" fill="${FONDO}"/></g>
-  <g id="Arte">${res.logo}</g>
+${m.sinFondo ? '' : `  <g id="Fondo"><path d="${res.d}" fill="${FONDO}"/></g>
+`}  <g id="Arte">${res.logo}</g>
   <g id="CutContour"><path d="${res.d}" fill="none" stroke="${CORTE}" stroke-width="${sw}"/></g>
 </svg>`;
     const base = nombreArchivo(m);
@@ -113,24 +115,27 @@ const nombreArchivo = (m) => `sticker-${String(m.num).padStart(2, '0')}-${m.id}`
     await page.setContent(`<!doctype html><html><head><style>@page{size:${wmm}mm ${hmm}mm;margin:0}html,body{margin:0;background:transparent}svg{display:block}</style></head><body>${svg}</body></html>`);
     await page.pdf({ path: path.join(OUT, base + '.pdf'), width: `${wmm}mm`, height: `${hmm}mm`, printBackground: false, margin: { top: 0, bottom: 0, left: 0, right: 0 }, pageRanges: '1' });
     hechos.push({ m, base, svg, wmm, hmm });
-    console.log(`✓ ${base}  ${(wmm / 10).toFixed(1)} × ${(hmm / 10).toFixed(1)} cm · ${m.cuadrado ? "corte recto" : "corte al contorno"}`);
+    console.log(`✓ ${base}  ${(wmm / 10).toFixed(1)} × ${(hmm / 10).toFixed(1)} cm · ${m.cuadrado ? "corte recto" : "corte al contorno"}${m.sinFondo ? " · sin fondo (vinilo transparente)" : ""}`);
   }
 
   // Hoja con todos (vista previa para el proveedor y para revisar) + guía
-  const fila = hechos.map((s) => `<figure><div class="pz" style="width:${s.wmm}mm;height:${s.hmm}mm">${s.svg}</div>
-    <figcaption><b>${s.m.num} · ${limpio(s.m.name)}</b><br>${(s.wmm / 10).toFixed(1)} × ${(s.hmm / 10).toFixed(1)} cm · ${s.m.cuadrado ? 'corte recto' : 'corte al contorno'} · archivo ${s.base}.pdf / .svg</figcaption></figure>`).join('');
+  const fila = hechos.map((s) => `<figure><div class="pz${s.m.sinFondo ? ' transp' : ''}" style="width:${s.wmm}mm;height:${s.hmm}mm">${s.svg}</div>
+    <figcaption><b>${s.m.num} · ${limpio(s.m.name)}</b><br>${(s.wmm / 10).toFixed(1)} × ${(s.hmm / 10).toFixed(1)} cm · ${s.m.cuadrado ? 'corte recto' : 'corte al contorno'}${s.m.sinFondo ? ' · <b>sin fondo: vinilo transparente</b>' : ' · fondo negro'} · archivo ${s.base}.pdf / .svg</figcaption></figure>`).join('');
   const guia = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Stickers TWH</title><style>
     @page{size:A4;margin:12mm} body{font-family:Segoe UI,Arial,sans-serif;color:#1b1c1a;margin:0}
     h1{font-size:20px;margin:0 0 4px} p,li{font-size:12.5px;line-height:1.45;margin:4px 0}
     .grid{display:flex;flex-wrap:wrap;gap:10mm 12mm;margin-top:8mm} figure{margin:0} figcaption{font-size:11px;margin-top:2mm}
     .pz svg{width:100%;height:100%;display:block}
+    /* sin fondo: en la hoja se muestra sobre cuadritos para que se vea el logo claro (el archivo no lleva fondo) */
+    .pz.transp{background:repeating-conic-gradient(#c9c9c9 0% 25%,#8f8f8f 0% 50%) 0 0/6mm 6mm}
   </style></head><body>
     <h1>The White Hilux · stickers troquelados</h1>
     <p>${hechos.length} diseños · vinilo troquelado · <b>${CM} cm</b> el lado más largo (tamaño real en esta hoja).</p>
     <ul>
       <li>Cada sticker viene en su propio PDF y SVG a tamaño real, <b>todo en contornos</b> (sin tipografías).</li>
       <li>Capas del SVG: <b>Fondo</b> (negro ${FONDO}, con ${BORDE} mm de borde alrededor del logo: "corte al contorno" sigue la forma del logo; "corte recto" es un rectángulo con puntas redondeadas de ${RADIO} mm), <b>Arte</b> (el logo) y <b>CutContour</b>.</li>
-      <li><b>Línea de corte</b>: trazo magenta ${CORTE} de 0,25 mm, capa/trazo "CutContour". <b>No se imprime</b>: es solo el troquel (mismo contorno que el fondo negro).</li>
+      ${hechos.some((s) => s.m.sinFondo) ? `<li><b>Sin fondo</b> (los marcados así): imprimir en <b>vinilo transparente</b>, solo el logo, con <b>base de tinta blanca</b> bajo el arte para que los colores claros se vean (los cuadritos grises de esta hoja son solo para mostrar el logo; no se imprimen).</li>` : ''}
+      <li><b>Línea de corte</b>: trazo magenta ${CORTE} de 0,25 mm, capa/trazo "CutContour". <b>No se imprime</b>: es solo el troquel.</li>
       <li>Cantidad: la que acordemos por diseño.</li>
     </ul>
     <div class="grid">${fila}</div>
