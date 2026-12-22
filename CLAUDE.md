@@ -145,6 +145,7 @@ Push: clave VAPID pública en `firebase-config.js` y `functions/.env`; privada e
 
 - `store.js` cuenta (anónimo): páginas vistas `pv`, fichas `prod`, agregados al carro `cart` (en `Cart.add`), toques `click` (rótulo "Zona · texto" o `data-track`), filtros `filtro`, búsquedas `busca`, tallas tachadas o búsquedas sin resultado `vacia` (`data-vacia`), origen `fuente` (utm_source o referrer), equipo `disp`, embudo por sesión `embudo` (visitantes por día, sesiones, producto, carrito, checkout, compra), `like`/`nolike`.
 - Se manda en lotes (sendBeacon, text/plain) a `evento`, que solo acepta esos grupos y suma en `estadisticas/<fecha>`. No guarda IP ni ids.
+- **Anuncios pagados**: con `utm_medium=paid` (o ads/cpc) el origen se guarda aparte: "Meta Ads · Instagram" / "Meta Ads · Facebook" / "Meta Ads · otros" (Meta Ads: parámetros de URL `utm_source={{site_source_name}}&utm_medium=paid&utm_campaign=…`). Imágenes de anuncios: `node disenos/ads/meta-ads.js` → `<TOM>/Meta Ads TWH/imagenes` (fuera del repo; feed 4:5, historias 9:16, carrusel 1:1; sin fotos con el portalón TOYOTA), y la guía paso a paso `<TOM>/Meta Ads TWH/GUIA-META-ADS.html` (2026-12-22: plan $3.500/día, Santiago, objetivo Tráfico).
 - No cuenta: navegador del admin (`localStorage twh-admin`, se marca al entrar al panel, salvo el interruptor `twh-contar`), robots/headless/webdriver, páginas con doble clic. Para que el origen "Instagram" sea exacto, usar links con `?utm_source=instagram`.
 
 ---

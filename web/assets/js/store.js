@@ -253,13 +253,16 @@
   function fuente() {
     var q = new URLSearchParams(location.search);
     var u = (q.get('utm_source') || '').toLowerCase();
+    // anuncios pagados (Meta Ads: utm_source={{site_source_name}}&utm_medium=paid) se cuentan aparte de lo orgánico
+    var pago = /^(paid|ads|cpc|pago)$/.test((q.get('utm_medium') || '').toLowerCase());
     var r = '';
     try { r = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) { r = ''; }
     if (r === location.hostname) return '';
     var s = u || r;
     if (!s) return 'Directo';
-    if (/instagram|^ig$/.test(s)) return 'Instagram';
-    if (/facebook|fb\.|^fb$/.test(s)) return 'Facebook';
+    if (/instagram|^ig$/.test(s)) return pago ? 'Meta Ads · Instagram' : 'Instagram';
+    if (/facebook|fb\.|^fb$/.test(s)) return pago ? 'Meta Ads · Facebook' : 'Facebook';
+    if (pago && /^(msg|an|meta)$/.test(s)) return 'Meta Ads · otros';
     if (/whatsapp|wa\.me|^wa$/.test(s)) return 'WhatsApp';
     if (/google/.test(s)) return 'Google';
     if (/tiktok/.test(s)) return 'TikTok';
