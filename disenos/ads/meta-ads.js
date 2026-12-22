@@ -25,8 +25,8 @@ const SOLOS = [
   { id: 8356, pos: 25, t1: 'Poleras TWH', t2: 'Tela gruesa · negras y blancas' },
   { id: 8350, pos: 25, t1: 'Poleras off road', t2: 'Tela gruesa · diseños TWH' },
 ];
-// Carrusel: una tarjeta por modelo
-const CARRUSEL = [8163, 8303, 8251, 8407, 8350, 8129];
+// Carrusel: una tarjeta por modelo (las básicas temprano: son las que tienen más stock)
+const CARRUSEL = [8163, 8350, 8129, 8303, 8251, 8407];
 // Regalo de Navidad (solo hasta el 24-12: retiro gratis al día siguiente)
 const NAVIDAD = { id: 8129, pos: 30 };
 
