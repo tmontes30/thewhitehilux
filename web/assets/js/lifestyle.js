@@ -97,7 +97,7 @@
       var parada = encima || Date.now() < quieto || document.hidden || !visible || document.documentElement.classList.contains('lf-open') || tira.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
       if (Math.abs(tira.scrollLeft - pos) > 2) pos = tira.scrollLeft; // la movieron a mano
       if (!parada) {
-        pos += dt * 0.045;
+        pos += dt * 0.03;
         if (vuelta > 0 && pos >= vuelta) pos -= vuelta;
         tira.scrollLeft = pos;
       }

@@ -354,7 +354,7 @@ TWH.loadData().then(function (d) {
   }
   document.getElementById('sort').addEventListener('change', function () { render(); verFotos(); });
 
-  // Fotos que se cambian solas (celular y computador): cada tarjeta avanza cada ~3 s, desfasadas entre sí; solo las que se
+  // Fotos que se cambian solas (celular y computador): cada tarjeta avanza cada ~5 s, desfasadas entre sí; solo las que se
   // ven en pantalla y con la pestaña visible. En computador, al pasar el mouse avanza al tiro. El color marcado y el link
   // siguen a la foto (si muestra la blanca, la ficha abre en blanco).
   var hover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
@@ -387,7 +387,7 @@ TWH.loadData().then(function (d) {
     if (document.hidden) return;
     tick++;
     Array.prototype.forEach.call(document.querySelectorAll('#grid .pic[data-n]'), function (pic) {
-      if (pic._visible && (tick + pic._k) % 4 === 0) avanzar(pic);
+      if (pic._visible && (tick + pic._k) % 6 === 0) avanzar(pic);
     });
   }, 800);
   render();
