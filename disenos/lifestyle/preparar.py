@@ -16,13 +16,15 @@ ELEGIDAS = [
     ('Sunset', 'polera-twh-cruz-white-hilux-algodon', {'negro': [8311, 8303, 8302, 8304, 8299]}),
     ('Básica White Hilux Script', 'polera-basica-twh-logo-pecho', {'negro': [8356, 8358, 8183], 'blanco': [8236, 8281, 8294]}),
     ('Básica Escudo 4x4 Team', 'polera-basica-sello-off-road-supply', {'negro': [8350, 8351, 8277], 'blanco': [8340, 8344]}),
+    # TWH Spec: fotos de la sesión con el logo de la Spec puesto encima (pecho: Horizonte; espalda: TWH Spec), 2026-12-23
+    ('TWH Spec', 'polera-low-range-club-4wd', {'negro': [8228, 8488, 8130, 8274]}),
     ('Básica 4WD Race Dept', 'polera-basica-the-white-hilux-cl-shop', {'negro': [8129, 8132, 8229], 'blanco': [8329, 8322, 8333, 8326]}),
 ]
 # Las que pasan por la franja del inicio, en orden
-PORTADA = [8206, 8407, 8463, 8367, 8236, 8163, 8311, 8472, 8251, 8350, 8425, 8303, 8393, 8340, 8277, 8333, 8408, 8299]
+PORTADA = [8206, 8407, 8463, 8367, 8236, 8163, 8311, 8472, 8251, 8350, 8425, 8303, 8393, 8340, 8277, 8333, 8408, 8299, 8228]
 # Fotos donde sale la modelo mujer (muestran su estatura y talla) y fotos donde salen los dos
 MUJER = [8356, 8358, 8183, 8329, 8322, 8326, 8333, 8277]  # 8277: ella con la Básica Escudo negra (al lado el del casco)
-AMBOS = [8490]
+AMBOS = [8490, 8488]
 # El del casco (polera blanca, en moto) es otra persona: sin medidas hasta tenerlas. En todas las demás sale el modelo hombre.
 SIN_MEDIDAS = [8236, 8281, 8294]
 # Acercamientos: recorte (izquierda, arriba, derecha, abajo) en proporción de la foto
@@ -74,7 +76,8 @@ for n in NOSOTROS:
     guardar(ImageOps.exif_transpose(Image.open(f)).convert('RGB'), n)
 usadas = {'%d%s.jpg' % (n, s) for n in list(fotos) + NOSOTROS for s in ('', '-s')}
 for f in os.listdir(SALIDA):
-    if f not in usadas:
+    # solo borra fotos numeradas de la sesión que ya no se usan (otras, como stickers-twh.jpg, se quedan)
+    if f[:1].isdigit() and f not in usadas:
         os.remove(os.path.join(SALIDA, f))
 with open(os.path.join(RAIZ, 'web', 'data', 'lifestyle.js'), 'w', encoding='utf8', newline='') as s:
     s.write('// Fotos lifestyle. Lo genera disenos/lifestyle/preparar.py: no editar a mano.\n')

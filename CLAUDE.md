@@ -290,7 +290,6 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 
 **Pendientes / ideas**
 - Respaldo: hoy es a mano (`RESPALDO-PRIVADO.bat`). Idea: programarlo semanal con el Programador de tareas de Windows. Los backups automáticos de Firestore en Google Cloud (diario 7 días + semanal 14 semanas) siguen pendientes de aprobación del dueño.
-- TWH Spec: faltan sus fotos lifestyle (la polera no había llegado).
 - Medidas de quien sale con casco en las fotos 8236, 8281 y 8294 (hoy sin medidas).
 - Verificar el sitio en Google Search Console y enviar el sitemap.
 - Revisar que los presupuestos de Firebase no desactiven la facturación (spend cap) y la moneda (CLP vs USD).
@@ -332,7 +331,7 @@ Desde 2026-11-24 crea productos nuevos sin tocar los existentes. Desde 2026-11-2
 - **Encabezado por categoría** (`#cat-hero` en `index.html`, 2026-12-20): título con 3 fotos en franjas inclinadas (1 en el celular); fotos y frase en el objeto `H` del script. Orden del menú: Poleras, Neumáticos, Lifestyle y el resto. Ya no tiene "Próximamente" (confundía). El menú donde está el cliente va con fondo amarillo (`aria-current`; en una ficha, la categoría del producto).
 - **Medidas de quien modela**: cada foto lifestyle muestra "Hombre de 1,74 m usando talla XL", "Mujer de 1,70 m usando talla M" o los dos (ficha y visor). En `preparar.py`: `MUJER`, `AMBOS` y `SIN_MEDIDAS` (el del casco con polera blanca: es otra persona); el resto es el modelo hombre. Textos en `store.js` (`HOMBRE`, `MUJER`, `quien`). En Características, "Modelo" lleva los dos si también sale ella.
 - En los textos visibles se dice "Poleras" a secas (sin "para hombre"); "para hombre" queda solo en las descripciones para Google (no en el título de la pestaña).
-- Falta TWH Spec (la polera no había llegado): al tener fotos, carpeta nueva en `editadas/` y una línea en `ELEGIDAS`.
+- **TWH Spec** (2026-12-23): 4 fotos de la sesión (8228, 8488, 8130, 8274) con el logo de la Spec puesto encima (pecho Horizonte, espalda TWH Spec), comparado con fotos de la polera real; quedan en `editadas/TWH Spec/`. Cómo se hicieron: borrar el estampado (inpaint de OpenCV) y poner el logo con la luz y los pliegues de la tela. `preparar.py` solo borra fotos numeradas que ya no se usan (no toca `stickers-twh.jpg`).
 
 ---
 
