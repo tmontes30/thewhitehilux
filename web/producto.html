@@ -118,6 +118,7 @@
           '<h1>' + TWH.esc(p.name) + '</h1>' +
           '<p class="price-box">' + TWH.priceHtml(p) + '</p>' + (p.offer && p.offer.name ? '<p class="offer-name">' + TWH.esc(p.offer.name) + '</p>' : '') +
           (coti ? '' : '<p class="fees">Paga en cuotas con Mercado Pago</p>') + pickTag +
+          (TWH.regalo(p) ? '<a class="regalo" href="producto.html?id=sticker-twh"><img src="' + TWH.REGALO.foto + '" alt=""><span>🎁 <b>' + TWH.REGALO.texto + '</b> en tu pedido con polera</span></a>' : '') +
           (p.designs ? '<div><p class="opt-label">Diseño: <b id="design-name"></b></p><div class="choices" id="designs"></div></div>' : '') +
           (p.colors.length ? '<div><p class="opt-label">Color: <b id="color-name"></b></p><div class="choices" id="colors"></div></div>' : '') +
           (p.sizes.length > 1 ? '<div><p class="opt-label">Talla: <b id="size-name">Elige una talla</b></p><div class="choices" id="sizes"></div>' +

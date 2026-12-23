@@ -324,6 +324,7 @@ function orderCard(o) {
       <span class="total" title="Total pagado">${money(paid)}</span>
     </div>
     ${cobroHtml(o)}
+    ${o.source !== 'manual' && ['pagado', 'preparando'].includes(o.status) && (o.lines || []).some((l) => l.type === 'polera') ? '<p class="hint">🎁 Incluir <b>2 stickers de regalo</b> en el paquete</p>' : ''}
     ${o.stockShortage && o.stockShortage.length ? `<p class="warn">⚠ Se vendió sin stock suficiente: ${esc(o.stockShortage.join(', '))}</p>` : ''}
     ${o.status === 'pendiente_pago' ? `<p class="hint">El cliente fue a Mercado Pago pero el pago no se ha confirmado${o.mpStatus ? ' (estado: ' + esc(o.mpStatus) + ')' : ''}. Si pagó por otro medio, cámbialo a "Pagado".</p>` : ''}
     <div class="order-body">

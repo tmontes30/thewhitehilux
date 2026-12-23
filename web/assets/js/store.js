@@ -63,9 +63,14 @@
   }
   function usesImages(p, color) { return imagesFor(p, color).length > 0; }
   // Fotos lifestyle del producto en ese color (data/lifestyle.js): van después de las fotos de la prenda
+  // Fotos reales extra que no salen de la sesión lifestyle (no aparecen en lifestyle.html)
+  var EXTRA = { 'sticker-twh': [{ id: 'stickers-twh', w: 1448, h: 1086 }] };
   function lifeFor(p, color) {
-    return (window.TWH_LIFE || []).filter(function (f) { return f.p === p.id && f.color === (color || p.colors[0]); });
+    return (window.TWH_LIFE || []).filter(function (f) { return f.p === p.id && f.color === (color || p.colors[0]); }).concat(EXTRA[p.id] || []);
   }
+  // Regalo: 2 stickers por pedido que lleve al menos una polera (solo se muestra; no cambia el precio)
+  var REGALO = { texto: '2 stickers de regalo', foto: 'assets/img/lifestyle/stickers-twh-s.jpg' };
+  function regalo(p) { return !!p && p.type === 'polera' && p.status !== 'proximamente'; }
   // Estatura y talla de quien modela, sobre cada foto lifestyle
   var MUJER = 'Mujer de 1,70 m usando talla M', HOMBRE = 'Hombre de 1,74 m usando talla XL';
   function quien(f) { return { hombre: HOMBRE, mujer: MUJER, ambos: HOMBRE + ' · ' + MUJER }[f.m] || ''; }
@@ -404,5 +409,5 @@
   document.addEventListener('DOMContentLoaded', iniciarVisitas);
   document.addEventListener('DOMContentLoaded', popup);
 
-  window.TWH = { core: window.TWHCore, loadData: loadData, Cart: Cart, money: money, esc: esc, picture: picture, pictureCount: pictureCount, lifeFor: lifeFor, quien: quien, MUJER: MUJER, updateBadge: updateBadge, ICON: ICON, WA_ICON: WA_ICON, priceHtml: priceHtml, track: track, paso: paso };
+  window.TWH = { core: window.TWHCore, loadData: loadData, Cart: Cart, money: money, esc: esc, picture: picture, pictureCount: pictureCount, lifeFor: lifeFor, REGALO: REGALO, regalo: regalo, quien: quien, MUJER: MUJER, updateBadge: updateBadge, ICON: ICON, WA_ICON: WA_ICON, priceHtml: priceHtml, track: track, paso: paso };
 })();

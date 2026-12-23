@@ -84,6 +84,8 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 - Un **diseño por cada logo numerado** de la hoja (`disenos/logos/_todos.png`), en ese orden (51). $2.990, vinilo 10 cm.
 - **Stock por diseño**: `core.js` `stockColors(p)` devuelve los ids de diseño cuando el producto tiene `designs`; en todos lados la variante de stock es `l.design || l.color` (servidor `lib/order.js` y webhook, panel `moveStock`/Compras/venta manual, carrito, ficha). Panel: "Controlar stock por diseño" (una fila por logo con miniatura). Tienda: diseños sin stock en gris y AGOTADO; la ficha abre en el primero con stock. Variante SKU del diseño = 10 caracteres del id.
 - Sin control de stock + Disponible = todos los diseños se pueden comprar sin límite.
+- Foto real de los stickers (`assets/img/lifestyle/stickers-twh.jpg`) como segunda foto de la ficha: `EXTRA` en `store.js` `lifeFor` (fotos extra fuera de la sesión lifestyle; no salen en `lifestyle.html`).
+- **Regalo: 2 stickers por pedido con polera** (2026-12-23; solo se muestra, no cambia precios ni el servidor): `store.js` `REGALO` / `regalo(p)` (poleras que no son Próximamente). Ficha bajo el precio (`.regalo`, lleva al sticker), tarjetas del listado (`.gift-chip`), carrito (fila `#t-gift` "Gratis") y en el panel los pedidos de tienda pagados/en preparación con polera dicen "🎁 Incluir 2 stickers de regalo".
 - Se dibuja como sticker **negro** con el logo para prenda oscura (`mockups.js` `fixedDark`; en la ficha los botones de diseño también en negro, `.dz-choice`), desde 2026-12-14.
 
 ---

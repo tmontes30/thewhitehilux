@@ -56,6 +56,7 @@
 
     <div class="totals">
       <div><span>Subtotal</span><span id="t-sub">$0</span></div>
+      <div class="gift" id="t-gift" hidden><span>🎁 2 stickers de regalo</span><span>Gratis</span></div>
       <div class="disc" id="t-disc-row" hidden><span id="t-disc-label">Descuento</span><span id="t-disc">$0</span></div>
       <div><span id="t-ship-label">Envío</span><span id="t-ship">$0</span></div>
       <div class="grand"><span>Total</span><span id="t-total">$0</span></div>
@@ -129,6 +130,7 @@
     var disc = coupon ? Math.min(coupon.amount, subtotal) : 0;
     var ship = shippingFor(subtotal - disc);
     $('t-sub').textContent = TWH.money(subtotal);
+    $('t-gift').hidden = !rows.some(function (r) { return r.p.type === 'polera'; });
     $('t-disc-row').hidden = !disc;
     $('t-disc-label').textContent = coupon ? 'Descuento (' + coupon.code + ')' : 'Descuento';
     $('t-disc').textContent = '-' + TWH.money(disc);

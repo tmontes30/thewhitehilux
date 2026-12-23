@@ -347,6 +347,7 @@ TWH.loadData().then(function (d) {
         '<div class="body"><span class="title">' + TWH.esc(p.name) + '</span>' +
         TWH.priceHtml(p) +
         (p.status !== 'proximamente' && !p.cotizar && !soldOut(p) ? '<span class="pickup-chip">Retiro gratis ' + pickWord + '</span>' : '') +
+        (TWH.regalo(p) && !soldOut(p) ? '<span class="gift-chip">🎁 ' + TWH.REGALO.texto + '</span>' : '') +
         '<div class="meta">' + (p.status === 'proximamente' ? '<span class="ship muted">Muy pronto</span>' : '<span class="ship muted">' + (p.cotizar ? 'Todas las medidas · cotiza por WhatsApp' : 'Envío a todo Chile') + '</span>') +
         '<span class="cdots">' + dots + '</span></div></div></a>';
     }).join('');

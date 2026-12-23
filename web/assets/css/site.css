@@ -720,3 +720,10 @@ html.lf-open { overflow: hidden; }
   .tc-res .tc-btns button { width: 100%; min-height: 46px; font-size: 15px; }
   .choice.rec::after { width: 12px; height: 12px; }
 }
+
+/* Regalo: 2 stickers por pedido con polera (ficha, tarjetas y carrito) */
+.regalo { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 8px 10px; border: 1px solid #F5C26B; background: #FFF7E6; color: #7A4A00; border-radius: 8px; font-size: 14px; line-height: 1.35; text-decoration: none; }
+.regalo img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; flex: none; }
+.regalo:hover { border-color: #E0A23C; }
+.gift-chip { justify-self: start; font-size: 12px; font-weight: 700; color: #9A5B00; background: #FFF1D6; border-radius: 4px; padding: 3px 8px; }
+.totals .gift { color: var(--green); font-weight: 600; }
