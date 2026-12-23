@@ -30,6 +30,16 @@
     polera: [['S', 48, 70], ['M', 51, 72], ['L', 54, 74], ['XL', 57, 76], ['XXL', 60, 78]],
     poleron: [['S', 54, 66], ['M', 57, 69], ['L', 60, 72], ['XL', 63, 74], ['XXL', 66, 76]]
   };
+  // Talla recomendada según la altura (cm). Se traslapan: entre dos tallas, la de abajo queda más ajustada y la de arriba más suelta.
+  var ALTURA = [['S', 150, 162], ['M', 160, 170], ['L', 168, 175], ['XL', 173, 180], ['XXL', 178, 188]];
+  var rec = [];
+  function cmDe(v) {
+    var n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, ''));
+    if (!n) return 0;
+    if (n < 3) n = n * 100;
+    return Math.round(n);
+  }
+  function altTxt(cm) { return (cm / 100).toFixed(2).replace('.', ','); }
   var PERK = {
     truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
@@ -110,7 +120,12 @@
           (coti ? '' : '<p class="fees">Paga en cuotas con Mercado Pago</p>') + pickTag +
           (p.designs ? '<div><p class="opt-label">Diseño: <b id="design-name"></b></p><div class="choices" id="designs"></div></div>' : '') +
           (p.colors.length ? '<div><p class="opt-label">Color: <b id="color-name"></b></p><div class="choices" id="colors"></div></div>' : '') +
-          (p.sizes.length > 1 ? '<div><p class="opt-label">Talla: <b id="size-name">Elige una talla</b></p><div class="choices" id="sizes"></div></div>' : '') +
+          (p.sizes.length > 1 ? '<div><p class="opt-label">Talla: <b id="size-name">Elige una talla</b></p><div class="choices" id="sizes"></div>' +
+            (guide ? '<div class="talla-calc"><label for="altura">¿Cuánto mides? Te recomendamos una talla</label>' +
+              '<div class="tc-row"><input id="altura" inputmode="decimal" maxlength="5" placeholder="Ej: 1,74" autocomplete="off"><span>metros</span></div>' +
+              '<div class="tc-res" id="tc-res"></div>' +
+              '<p class="tc-ref">Referencia: nuestro modelo mide 1,74 m y usa XL porque le gusta más suelta. <a class="tc-link" href="#tabla-tallas">Ver tabla de tallas</a></p></div>' : '') +
+            '</div>' : '') +
           (coti
             ? '<div class="cotizar-box">' +
                 '<label for="medida">Tu medida o vehículo <small>(opcional)</small></label>' +
@@ -150,8 +165,13 @@
         (p.colors.length ? '<tr><th>Colores</th><td>' + p.colors.map(function (c) { return cfg.colors[c]; }).join(', ') + '</td></tr>' : '') +
         (p.sizes.length ? '<tr><th>Tallas</th><td>' + p.sizes.join(', ') + '</td></tr>' : '') +
       '</tbody></table>' +
-      (guide ? '<h2 style="margin-top:24px">Guía de tallas (cm)</h2><table class="specs"><tbody><tr><th>Talla</th><td><b>Ancho × Largo</b></td></tr>' +
-        guide.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + ' × ' + r[2] + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+      (guide ? '<h2 style="margin-top:24px" id="tabla-tallas">Tabla de tallas</h2><table class="specs tabla-tallas"><tbody><tr><th>Talla</th><td><b>Tu altura</b></td><td><b>Ancho × Largo de la prenda</b></td></tr>' +
+        guide.map(function (r) {
+          var a = ALTURA.filter(function (x) { return x[0] === r[0]; })[0];
+          var alt = !a ? '—' : (r[0] === 'S' ? 'hasta ' + altTxt(a[2]) + ' m' : altTxt(a[1]) + ' a ' + altTxt(a[2]) + ' m');
+          return '<tr data-t="' + r[0] + '"><th>' + r[0] + '</th><td>' + alt + '</td><td>' + r[1] + ' × ' + r[2] + ' cm</td></tr>';
+        }).join('') + '</tbody></table>' +
+        '<p class="tc-nota"><b>¿Estás entre dos tallas?</b> La de abajo queda más ajustada y la de arriba más suelta.</p>' : '') +
       '</section>' +
       '<section class="section-card"><h2>Descripción</h2><p class="desc">' + TWH.esc(p.desc) + '</p></section>' +
       '<section class="related"><h2>También te puede gustar</h2><div class="grid wide">' +
@@ -250,7 +270,7 @@
         p.sizes.forEach(function (s) {
           var b = document.createElement('button');
           var out = left(s) === 0;
-          b.type = 'button'; b.className = 'choice' + (out ? ' out' : ''); b.textContent = s;
+          b.type = 'button'; b.className = 'choice' + (out ? ' out' : '') + (rec.indexOf(s) >= 0 ? ' rec' : ''); b.textContent = s;
           b.setAttribute('aria-pressed', s === st.size ? 'true' : 'false');
           if (out) { b.disabled = true; b.title = 'Agotado'; b.setAttribute('aria-label', 'Talla ' + s + ', agotada'); }
           b.addEventListener('click', function () { st.size = s; document.getElementById('err').hidden = true; render(); });
@@ -278,6 +298,48 @@
       document.getElementById('add').hidden = blocked;
     }
     render();
+
+    var altIn = document.getElementById('altura');
+    if (altIn) {
+      var tcRes = document.getElementById('tc-res');
+      var hasSize = function (s) { return p.sizes.indexOf(s) >= 0; };
+      var pick = function (s) { if (left(s) === 0) return; st.size = s; document.getElementById('err').hidden = true; render(); calc(); };
+      var calc = function () {
+        var cm = cmDe(altIn.value);
+        rec = [];
+        var html = '';
+        if (cm >= 140 && cm <= 215) {
+          rec = ALTURA.filter(function (a) { return cm >= a[1] && cm <= a[2] && hasSize(a[0]); }).map(function (a) { return a[0]; });
+          var fuera = '';
+          if (!rec.length) {
+            if (cm < 150) { rec = [p.sizes[0]]; fuera = ' (es la talla más chica que tenemos)'; }
+            else { rec = [p.sizes[p.sizes.length - 1]]; fuera = ' (es la más grande que tenemos; revisa el largo en la tabla)'; }
+          }
+          var btn = function (s, txt) {
+            var ag = left(s) === 0;
+            return '<button type="button" data-tc="' + s + '" aria-pressed="' + (st.size === s) + '"' + (ag ? ' disabled' : '') + '>' + (ag ? 'Talla ' + s + ' agotada' : 'Elegir ' + s + (txt ? ' · ' + txt : '')) + '</button>';
+          };
+          if (rec.length === 1) {
+            html = 'Con ' + altTxt(cm) + ' m te recomendamos <b>talla ' + rec[0] + '</b>' + fuera + '.' +
+              '<div class="tc-btns">' + btn(rec[0]) + '</div>';
+          } else {
+            html = 'Con ' + altTxt(cm) + ' m estás entre <b>' + rec[0] + '</b> y <b>' + rec[1] + '</b>: ' +
+              rec[0] + ' si la quieres <b>más ajustada</b>, ' + rec[1] + ' si la prefieres <b>más suelta</b>.' +
+              '<div class="tc-btns">' + btn(rec[0], 'más ajustada') + btn(rec[1], 'más suelta') + '</div>';
+          }
+          try { localStorage.setItem('twh-altura', altIn.value); } catch (e) {}
+        } else if (altIn.value.trim()) {
+          html = 'Escribe tu altura en metros, por ejemplo <b>1,74</b>.';
+        }
+        tcRes.innerHTML = html;
+        Array.prototype.forEach.call(document.querySelectorAll('.tabla-tallas tr[data-t]'), function (tr) { tr.classList.toggle('tc-hl', rec.indexOf(tr.dataset.t) >= 0); });
+        Array.prototype.forEach.call(document.querySelectorAll('#sizes .choice'), function (b) { b.classList.toggle('rec', rec.indexOf(b.textContent) >= 0); });
+      };
+      altIn.addEventListener('input', calc);
+      tcRes.addEventListener('click', function (e) { var b = e.target.closest('[data-tc]'); if (b) pick(b.dataset.tc); });
+      try { altIn.value = localStorage.getItem('twh-altura') || ''; } catch (e) {}
+      calc();
+    }
 
     // Cotizar por WhatsApp: el mensaje lleva el producto y la medida que escriba el cliente
     var cot = document.getElementById('cotizar');

@@ -691,3 +691,32 @@ html.lf-open { overflow: hidden; }
 
 /* Aviso de temporada bajo la fecha de llegada en el carrito */
 .eta-nota { display: block; margin-top: 4px; font-size: .9em; font-weight: 500; color: #b45309; }
+
+/* Recomendador de talla por altura (ficha de poleras y polerones) */
+.talla-calc { margin:12px 0 4px; padding:12px 14px; border:1px solid #E2E2DE; border-radius:10px; background:#FAFAF8; }
+.talla-calc label { display:block; font-size:14px; font-weight:700; margin-bottom:6px; }
+.tc-row { display:flex; align-items:center; gap:8px; }
+.tc-row input { width:110px; font-size:16px; padding:9px 10px; border:1px solid #C9C9C4; border-radius:8px; }
+.tc-row span { color:#666; font-size:14px; }
+.tc-res { margin-top:8px; font-size:14px; line-height:1.45; }
+.tc-res:empty { display:none; }
+.tc-res .tc-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.tc-res .tc-btns button { padding:8px 12px; border-radius:8px; border:1px solid #16a34a; background:#fff; color:#15803d; font-weight:600; font-size:14px; cursor:pointer; min-height:40px; }
+.tc-res .tc-btns button[aria-pressed="true"] { background:#16a34a; color:#fff; }
+.tc-res .tc-agot { color:#b45309; }
+.tc-ref { margin-top:8px; font-size:13px; color:#666; }
+.tc-link { font-size:13px; }
+.choice.rec { position:relative; }
+.choice.rec::after { content:''; position:absolute; top:-5px; right:-5px; width:10px; height:10px; border-radius:50%; background:#16a34a; border:2px solid #fff; }
+.tabla-tallas th, .tabla-tallas td { text-align:center; }
+.tabla-tallas tr.tc-hl th, .tabla-tallas tr.tc-hl td { background:#ecfdf3; }
+.tc-nota { margin-top:10px; font-size:14px; color:#555; }
+@media (max-width: 600px) {
+  .talla-calc { padding: 14px; }
+  .talla-calc label { font-size: 15px; }
+  .tc-row input { flex: 1; max-width: 160px; font-size: 18px; padding: 11px 12px; }
+  .tc-res { font-size: 15px; }
+  .tc-res .tc-btns { flex-direction: column; }
+  .tc-res .tc-btns button { width: 100%; min-height: 46px; font-size: 15px; }
+  .choice.rec::after { width: 12px; height: 12px; }
+}

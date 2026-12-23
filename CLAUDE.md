@@ -77,6 +77,7 @@ Secretos: solo en `.env` (raíz, privado) y en `functions/.env` / secretos de Fi
 
 ### Ropa y etiquetas
 - Poleras: logo chico en el pecho (lado del corazón) y diseño mediano en la parte alta de la espalda; básicas solo con logo en el pecho. Características: Material "Work Gear, tela gruesa de calidad"; Modelo "Mide 1,74 m, pesa 76 kg y usa talla XL" (sin campo "Corte").
+- **Talla por altura** (2026-12-23, `producto.html`, poleras y polerones con `sizeGuide`): bajo las tallas, "¿Cuánto mides?" recomienda talla según `ALTURA` (S hasta 1,62 · M 1,60–1,70 · L 1,68–1,75 · XL 1,73–1,80 · XXL 1,78–1,88); en los traslapes ofrece las dos ("más ajustada" / "más suelta"), botón para elegirla (avisa si está agotada), punto verde en las tallas recomendadas y altura recordada (`twh-altura`). La "Tabla de tallas" junta altura + ancho × largo. Estilos "Recomendador de talla" en `site.css`.
 - Etiqueta de cuello ("TWH" + franjas + "RACE SHOP" + talla; 60×40 mm): `disenos/configurador/etiqueta.js` (lo usan el configurador y `node disenos/etiquetas/generar.js`). Dos versiones: clara (prenda negra) y oscura (prenda blanca). Desde 2026-11-30 "RACE SHOP" más grande (letra 5 mm, para que salga en DTF) y talla más chica. En el configurador cada polera/polerón tiene "Etiqueta en el cuello" (sí por defecto).
 
 ### Sticker (`sticker-twh`)
