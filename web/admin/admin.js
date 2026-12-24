@@ -954,7 +954,7 @@ $('prod-cats').addEventListener('click', (e) => {
 
 // ---------- Stock: vistas "Análisis de stock" y "Modelos vendidos" + visor de fotos ----------
 // Análisis: una fila por modelo y color (o diseño del sticker) con lo que queda en cada talla, filtrable por
-// categoría, talla y color. Vendidos: lo que se vendió (pedidos pagados, tienda y manuales; sin muestras) en el período.
+// categoría, talla y color. Vendidos: lo que se vendió (pedidos pagados, tienda, manuales y muestras) en el período.
 const sizeRank = (z) => C_SIZE(z); // orden de tallas (SIZE_ORDER más abajo)
 const an = { mode: 'tienda', cat: 'todas', size: '', color: '', show: 'todo', sort: 'menos', q: '', period: '30d' };
 const AN_SHOW = { todo: 'Todo', con: 'Con stock', pocas: 'Quedan 1–2', agot: 'Agotado' };
@@ -971,11 +971,12 @@ function variantThumb(p, c) {
 function soldIndex(from, to) {
   const m = {};
   orders.forEach((o) => {
-    if (!PAID.includes(o.status) || o.muestra || !o.paidDate || (from && o.paidDate < from) || (to && o.paidDate > to)) return;
+    if (!PAID.includes(o.status) || !o.paidDate || (from && o.paidDate < from) || (to && o.paidDate > to)) return;
     (o.lines || []).forEach((l) => {
       const k = [l.id, l.design || l.color || 'unico', fixText(l.size)].join('|');
-      const r = (m[k] = m[k] || { u: 0, rev: 0, last: '' });
+      const r = (m[k] = m[k] || { u: 0, rev: 0, last: '', mu: 0 });
       r.u += Number(l.qty) || 0;
+      if (o.muestra) r.mu += Number(l.qty) || 0; // muestras: salieron del stock aunque no sean venta
       r.rev += Number(l.net != null ? l.net : l.total) || 0;
       if (o.paidDate > r.last) r.last = o.paidDate;
     });
@@ -995,12 +996,12 @@ function anRows(sold) {
       const label = dz ? dz.name : c === 'unico' ? '' : CFG.colors[c] || c;
       if (an.q && !(p.name + ' ' + label).toLowerCase().includes(an.q)) return;
       const sizes = p.sizes.map((z) => {
-        const s = sold[[p.id, c, z].join('|')] || { u: 0, rev: 0, last: '' };
-        return { z, n: p.stock ? C.stockOf(p, c === 'unico' ? '' : c, z) : null, sold: s.u, rev: s.rev, last: s.last };
+        const s = sold[[p.id, c, z].join('|')] || { u: 0, rev: 0, last: '', mu: 0 };
+        return { z, n: p.stock ? C.stockOf(p, c === 'unico' ? '' : c, z) : null, sold: s.u, mu: s.mu, rev: s.rev, last: s.last };
       });
       const focus = an.size ? sizes.filter((s) => s.z === an.size) : sizes;
       const sum = (f) => focus.reduce((t, s) => t + (s[f] || 0), 0);
-      rows.push({ p, c, label, sizes, ctrl: !!p.stock, n: p.stock ? sum('n') : null, sold: sum('sold'), rev: sum('rev'), last: focus.reduce((a, s) => (s.last > a ? s.last : a), '') });
+      rows.push({ p, c, label, sizes, ctrl: !!p.stock, n: p.stock ? sum('n') : null, sold: sum('sold'), mu: sum('mu'), rev: sum('rev'), last: focus.reduce((a, s) => (s.last > a ? s.last : a), '') });
     });
   });
   return rows;
@@ -1076,7 +1077,7 @@ function renderAnalysis() {
         ? `<b>${s.sold || '·'}</b><small${s.n === 0 ? ' class="bad"' : ''}>${s.n == null ? 'sin control' : 'quedan ' + s.n}</small>`
         : `<b>${s.n}</b><small>${s.sold ? 'vend. ' + s.sold : '&nbsp;'}</small>`}</div>`;
     }).join('');
-    const tot = vend ? `<b>${r.sold}</b><small>vendidas${r.rev ? '<br>' + money(r.rev) : ''}${r.last ? '<br>última ' + fmtDate(r.last).slice(0, 5) : ''}</small>`
+    const tot = vend ? `<b>${r.sold}</b><small>vendidas${r.mu ? `<br>(${r.mu} muestra${r.mu > 1 ? 's' : ''})` : ''}${r.rev ? '<br>' + money(r.rev) : ''}${r.last ? '<br>última ' + fmtDate(r.last).slice(0, 5) : ''}</small>`
       : `<b>${r.n}</b><small>${an.size ? 'en ' + esc(an.size) : 'en total'}${r.sold ? '<br>vend. ' + r.sold : ''}</small>`;
     return `<div class="an-item">
       <button type="button" class="an-pic${r.p.designs ? ' dz' : ''}" data-gal="${esc(r.p.id)}" data-gc="${esc(r.c)}" title="Ver fotos"><img src="${esc(variantThumb(r.p, r.c))}" alt="" loading="lazy"></button>
@@ -1085,7 +1086,7 @@ function renderAnalysis() {
       <div class="an-tot">${tot}</div>
     </div>`;
   }).join('')}</div>
-  <p class="hint" style="margin-top:8px">${vend ? 'Cuenta pedidos pagados de la tienda y ventas manuales (sin muestras). Con un cambio de talla cuenta lo que se llevó.' : `Rojo = agotado · naranjo = quedan 1 o 2 · "vend." = vendidas ${esc(per)}. Toca la foto para ver todas las fotos del modelo.`}</p>`
+  <p class="hint" style="margin-top:8px">${vend ? 'Cuenta pedidos pagados de la tienda, ventas manuales y muestras (también salieron del stock). Con un cambio de talla cuenta lo que se llevó.' : `Rojo = agotado · naranjo = quedan 1 o 2 · "vend." = vendidas ${esc(per)}. Toca la foto para ver todas las fotos del modelo.`}</p>`
     : `<p class="empty">${vend ? 'No hay ventas con estos filtros en este período.' : 'No hay modelos con estos filtros.'}</p>`;
 }
 $('stk-mode').addEventListener('click', (e) => {
